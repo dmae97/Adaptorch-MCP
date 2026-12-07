@@ -7,6 +7,14 @@
 <p align="center">
   <a href="https://adaptorch.com"><strong>adaptorch.com</strong></a>
   ·
+  <a href="https://adaptorch.com/app/signup"><strong>Start Free (30 receipts/mo)</strong></a>
+  ·
+  <a href="https://adaptorch.com/compare/ai-pr-review-tools/"><strong>Compare PR Tools</strong></a>
+  ·
+  <a href="https://adaptorch.com/llms.txt"><strong>llms.txt</strong></a>
+  ·
+  <a href="https://adaptorch.com/index.md"><strong>Markdown (.md)</strong></a>
+  ·
   <a href="https://adaptorch.com/#proof"><strong>Live Three.js OFF vs ON Demo</strong></a>
   ·
   <a href="https://adaptorch.com/#onoff-bench"><strong>Benchmarks</strong></a>
@@ -415,8 +423,8 @@ The aggregate verdict and predefined family gate **did not pass**. The public
 > third-party benchmark.
 
 Run your own workload through the hosted kernel at
-**[adaptorch.com](https://adaptorch.com)** — Pro (`$39`/mo, 200 runs) and Team (`$149`/mo, 1,000 runs) include a 3-day free trial and annual billing discount. BYOK provider usage is billed separately;
-confirm current limits in the [plan catalog](https://adaptorch.com/v1/plans).
+**[adaptorch.com](https://adaptorch.com)** — **Free** (`$0`, 30 Zero-Source local execution receipts/mo, no credit card), **Plus** (`$19`/mo, 300 runs), **Pro** (`$39`/mo, 600 runs + PESCO LITE routing advice), and **Team** (`$79`/mo, 1,500 runs, 5 seats). All three paid plans include a **14-day free trial** and **15% annual billing savings**. No bundled free LLM is included; optional BYOK provider usage is billed separately by your provider;
+confirm current limits in the [plan catalog](https://adaptorch.com/v1/plans) or [pricing.txt](https://adaptorch.com/pricing.txt).
 
 ## Scenario benchmark projection
 
@@ -671,7 +679,7 @@ validating a specific hosted/core release.
 | `adaptorch_server_metrics` | Read redacted MCP server metrics. |
 | `adaptorch_capabilities` | Read synthesis modes, topologies, extractors, verifier/VERA vocabularies, connectors, server features, and plan catalog. |
 | `adaptorch_usage` | Read the calling tenant's usage window (plan level, period, used, limit, remaining, percentage). |
-| `adaptorch_plan_catalog` | Read hosted plan catalog (Pro `$39`/mo, Team `$149`/mo; 3-day free trial, annual discount). |
+| `adaptorch_plan_catalog` | Read hosted plan catalog (Free `$0` / Plus `$19` / Pro `$39` / Team `$79`; 14-day free trial, 15% annual savings). |
 
 The default `remote` profile exposes the nine tools other than `adaptorch_get_traces` and `adaptorch_route_topology`. The engine's read-only `adaptorch_navigate_evidence` (fixed evidence-pack navigation, `algorithm_version` defaulting to `graph_v5`) is likewise `full`-profile only. `adaptorch_get_run` publishes a closed `outputSchema` and safe `structuredContent`; its optional `correctness_wall` is advisory observability, not a correctness proof, selector decision, or apply authorization.
 
@@ -736,6 +744,14 @@ No. Since version `0.6.0`, `adaptorch-mcp` depends only on the standard-library 
 ### How are BYOK provider credentials handled?
 
 Provider keys are kept in the local MCP process environment, omitted from MCP tool schemas and JSON request bodies, redacted from errors, and forwarded only as run-submission headers on billable `adaptorch_run` and `adaptorch_recheck_claim` calls.
+
+## Agent discovery & comparisons
+
+- **Start free (no card)**: 30 Zero-Source local receipts/month via `adaptorch audit` → [adaptorch.com/app/signup](https://adaptorch.com/app/signup)
+- **Plans & 14-day free trial**: [adaptorch.com/app/pricing](https://adaptorch.com/app/pricing) · [pricing.txt](https://adaptorch.com/pricing.txt) · [live plan catalog API](https://adaptorch.com/v1/plans)
+- **Tool comparisons**: [AI PR review tools hub](https://adaptorch.com/compare/ai-pr-review-tools/) · [AdaptOrch vs Claude Code Review](https://adaptorch.com/compare/adaptorch-vs-claude-code-review/) · [AdaptOrch vs CodeRabbit](https://adaptorch.com/compare/adaptorch-vs-coderabbit/) · [AdaptOrch vs GitHub Copilot code review](https://adaptorch.com/compare/adaptorch-vs-copilot-code-review/)
+- **Companion repos**: [dmae97/adaptorch-action](https://github.com/dmae97/adaptorch-action) (GitHub Action) · [dmae97/adaptorch-claude-plugin](https://github.com/dmae97/adaptorch-claude-plugin) (Claude Code Plugin)
+- **Agent-ready Markdown & discovery**: Send `Accept: text/markdown` on any public `adaptorch.com` page, or inspect [llms.txt](https://adaptorch.com/llms.txt), [/.well-known/ai-catalog.json](https://adaptorch.com/.well-known/ai-catalog.json), and [/md/manifest.json](https://adaptorch.com/md/manifest.json).
 
 ## Support and issues
 

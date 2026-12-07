@@ -42,7 +42,7 @@ engine/maintainer surface, not tools enabled by the public thin client.
 | `adaptorch_server_metrics` | read/local | Read redacted MCP server metrics. |
 | `adaptorch_capabilities` | read/local | Read synthesis modes, topologies, extractors, verifier/VERA vocabularies, connectors, server features, and plan catalog. |
 | `adaptorch_usage` | read | Read the calling tenant's usage window: plan level, period, used, limit, remaining, percentage. |
-| `adaptorch_plan_catalog` | read/local | Read hosted plan catalog (Pro `$39`/mo, Team `$149`/mo; 3-day free trial, annual discount). |
+| `adaptorch_plan_catalog` | read/local | Read hosted plan catalog (Free `$0` / Plus `$19` / Pro `$39` / Team `$79`; 14-day free trial, 15% annual savings). |
 
 ## Optional existing-candidate verification
 
