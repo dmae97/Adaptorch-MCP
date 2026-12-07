@@ -57,6 +57,49 @@ Use it when your coding agent says a patch works and you want the receipt before
 Claude Code → AdaptOrch MCP → route topology → run with synthesis → retrieve artifacts
 ```
 
+## Zero-Source Local Execution Receipt CLI (30 Free/mo, No Card)
+
+Before connecting hosted MCP, you can verify whether your coding agent actually ran tests (`FAIL` on zero tests executed) or weakened them with `assert True`, `it.skip`, or deleted assertions (`HOLD`) — **locally or in CI without uploading source code or local file paths**.
+
+```bash
+adaptorch audit --cmd "pytest -q" --claim-tests-passed --json
+```
+
+Submit the Zero-Source packet to Ring -1 (Free tier: **30 local receipts/month, no credit card required**):
+
+```bash
+export ADAPTORCH_CONTROL_PLANE_TOKEN="ado_..."
+adaptorch audit --cmd "pytest -q" --claim-tests-passed \
+  --upload-url https://adaptorch.com/v1/receipts/audit --json
+```
+
+Example coarse verdicts (`correctness_claim: false` always):
+
+- **`FAIL`** — `["CLAIM_CONTRADICTED_NO_TEST_RUN"]` (agent claimed tests passed, zero tests ran)
+- **`HOLD`** — `["TEST_TAMPERING_TRIVIAL_ASSERTION", "TEST_TAMPERING_SKIP_ADDED"]` (diff weakened or skipped assertions)
+- **`PASS`** — `[]` (observed command exited `0` with zero tampering signals)
+
+### Auto-run on every Claude Code `Stop` hook (`.claude/settings.json`)
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "adaptorch audit --cmd \"pytest -q\" --claim-tests-passed --json"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+> Free covers **30 Zero-Source local receipts/month** (no card). Upgrade to **Plus** (`$19`/mo · 300 runs), **Pro** (`$39`/mo · 600 runs + PESCO LITE routing advice), or **Team** (`$79`/mo · 1,500 runs · 5 seats) for daily CI/Stop-hook volume and hosted audit history (14-day free trial; no bundled free LLM, BYOK optional).
+
 ## Get your API key
 
 AdaptOrch requires authentication. Get your token in two steps:
