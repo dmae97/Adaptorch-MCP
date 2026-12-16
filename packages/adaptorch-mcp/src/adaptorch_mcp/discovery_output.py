@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any, Final
 
+from adaptorch_mcp.host_orchestration_output import project_host_protocol
 from adaptorch_mcp.projection_values import project_scalars, project_string_list
 
 _PLAN_SCALAR_KEYS: Final = frozenset(
@@ -103,17 +104,39 @@ def project_capabilities(value: Mapping[str, Any]) -> dict[str, Any] | None:
     server_keys = ("tools", "resources", "prompts", "logging")
     if catalog is None or not all(isinstance(raw_server.get(key), bool) for key in server_keys):
         return None
-    return {
+    server_capabilities: dict[str, bool] = {
+        **{key: raw_server[key] for key in server_keys},
+        "completions": False,
+        "verification_commands_enabled": False,
+    }
+    if "host_orchestration_enabled" in raw_server:
+        host_enabled = raw_server["host_orchestration_enabled"]
+        if not isinstance(host_enabled, bool):
+            return None
+        server_capabilities["host_orchestration_enabled"] = host_enabled
+    projected: dict[str, Any] = {
         "synthesis_modes": synthesis_modes,
         **algorithm_surface,
         "connectors": connectors,
         "cloud_plan_catalog": catalog,
-        "server_capabilities": {
-            **{key: raw_server[key] for key in server_keys},
-            "completions": False,
-            "verification_commands_enabled": False,
-        },
+        "server_capabilities": server_capabilities,
     }
+    if "byok_supported" in value:
+        byok_supported = value["byok_supported"]
+        if not isinstance(byok_supported, bool):
+            return None
+        projected["byok_supported"] = byok_supported
+    if "host_llm_kernel" in value:
+        raw_kernel = value["host_llm_kernel"]
+        kernel = (
+            project_host_protocol(raw_kernel)
+            if isinstance(raw_kernel, Mapping)
+            else None
+        )
+        if kernel is None:
+            return None
+        projected["host_llm_kernel"] = kernel
+    return projected
 
 
 def project_server_info(value: Mapping[str, Any]) -> dict[str, Any] | None:

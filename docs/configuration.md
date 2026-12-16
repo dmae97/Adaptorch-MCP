@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `ADAPTORCH_CONTROL_PLANE_TOKEN` | yes unless `--api-token` is passed | Upstream AdaptOrch bearer token or cloud API key |
 | `ADAPTORCH_CONTROL_PLANE_BASE_URL` | no | Base URL used when `--base-url` is omitted; surrounding whitespace is ignored and non-empty values must be HTTP(S) URLs with a host |
-| `ADAPTORCH_MCP_PROVIDER` | BYOK-only deployments | Provider name sent only while submitting a run; requires `ADAPTORCH_MCP_PROVIDER_MODEL`. `auto` picks the one provider whose key variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `GOOGLE_API_KEY`, `XAI_API_KEY`, `OPENCODE_GO_API_KEY`, `OPENAI_CODEX_API_KEY`, `WORKBUDDY_API_KEY`, `DEEPSEEK_API_KEY`, `COMMANDCODE_API_KEY`, `DEVIN_SESSION_TOKEN`) is set in the MCP process environment and fails closed, naming the variables, when none or more than one is |
+| `ADAPTORCH_MCP_PROVIDER` | BYOK-only deployments | Provider name sent only while submitting a run; requires `ADAPTORCH_MCP_PROVIDER_MODEL`. `auto` picks the one provider whose key variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `GOOGLE_API_KEY`, `XAI_API_KEY`, `OPENCODE_GO_API_KEY`, `OPENAI_CODEX_API_KEY`, `WORKBUDDY_API_KEY`, `DEEPSEEK_API_KEY`, `COMMANDCODE_API_KEY`) is set in the MCP process environment and fails closed, naming the variables, when none or more than one is |
 | `ADAPTORCH_MCP_PROVIDER_MODEL` | BYOK-only deployments | Provider model sent only while submitting a run; requires `ADAPTORCH_MCP_PROVIDER` |
 | `ADAPTORCH_MCP_PROVIDER_API_KEY` | Credentialed BYOK providers | Process-local provider key; optional only for keyless CLI providers. Mutually exclusive with `ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND` |
 | `ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND` | Rotating BYOK credentials | Local command (no shell) whose stdout is the provider key, resolved per run submission — for expiring credentials such as OAuth access tokens |
@@ -242,4 +242,4 @@ AdaptOrch MCP exposes the hosted cloud plan catalog via:
 - Resource: `adaptorch://plans/cloud`
 - Capability field: `cloud_plan_catalog`
 
-Current catalog: Free `$0` (30 Zero-Source local receipts/mo, no credit card), Plus `$19`/mo (300 runs), Pro `$39`/mo (600 runs + PESCO LITE routing advice), Team `$79`/mo (1,500 runs, 5 seats); 14-day free trial on paid plans and 15% annual billing savings. Confirm live values at `https://adaptorch.com/v1/plans` or `https://adaptorch.com/pricing.txt`.
+Current catalog: Plus `$29`/mo (150 runs), Pro `$59`/mo (350 runs + PESCO LITE routing advice), Team `$149`/mo (1,000 runs); 3-day free trial on paid plans and annual billing savings. Confirm live values at `https://adaptorch.com/v1/plans` or `https://adaptorch.com/pricing.txt`.

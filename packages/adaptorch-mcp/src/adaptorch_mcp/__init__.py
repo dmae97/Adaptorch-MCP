@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-__version__ = "0.6.3"
+__version__ = "0.6.4"
 
 __all__ = ["__version__", "collect_diagnostics", "create_default_mcp_http_app", "main"]
 

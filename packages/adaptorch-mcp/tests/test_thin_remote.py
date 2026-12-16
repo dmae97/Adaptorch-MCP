@@ -369,3 +369,199 @@ def test_cli_constructs_remote_client_without_contacting_it() -> None:
     assert result == 0
     assert factory.call_args.kwargs["api_token"] == "service-token"
     assert serve.call_args.kwargs["framing"] == "newline"
+
+
+def test_host_orchestrate_protocol_instructions_and_client_headers() -> None:
+    class _HostTransport(_Transport):
+        def request(self, spec: RequestSpec) -> dict[str, Any]:
+            self.specs.append(spec)
+            req = spec.payload or {}
+            req_id = req.get("id")
+            method = req.get("method")
+            if method == "initialize":
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "result": {
+                        "protocolVersion": "2025-11-25",
+                        "serverInfo": {"name": "private-core", "version": "0.1.2"},
+                        "capabilities": {"tools": {}, "resources": {}},
+                        "instructions": "Use adaptorch_host_orchestrate with zero BYOK.",
+                    },
+                }
+            if method == "resources/read":
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "result": {
+                        "contents": [
+                            {
+                                "uri": "adaptorch://host-protocol",
+                                "mimeType": "application/json",
+                                "text": json.dumps(
+                                    {
+                                        "schema_version": "adaptorch.host_protocol.v1",
+                                        "byok_supported": False,
+                                        "zero_byok": True,
+                                        "entry_tool": "adaptorch_host_orchestrate",
+                                        "prompt_name": "adaptorch_host_orchestrate_prompt",
+                                        "resource_uri": "adaptorch://host-protocol",
+                                        "workflow": [
+                                            {"step": 1, "action": "plan", "description": "Plan."}
+                                        ],
+                                        "claim_boundary": {
+                                            "zero_byok": True,
+                                            "is_correctness_proof": False,
+                                            "generator": "host_llm",
+                                            "network_calls": 0,
+                                        },
+                                    }
+                                ),
+                            }
+                        ]
+                    },
+                }
+            if method == "tools/call":
+                name = req["params"]["name"]
+                if name == "adaptorch_host_orchestrate":
+                    action = req["params"]["arguments"]["action"]
+                    if action == "plan":
+                        body = {
+                            "schema_version": "adaptorch.host_plan.v1",
+                            "goal": "verify",
+                            "topology": "sequential",
+                            "synthesis_mode": "robust",
+                            "recommended_candidate_count": 2,
+                            "recommended_roles": ["proposer", "critic"],
+                            "orchestration_verdict": "no_extra_spend",
+                            "orchestration_action": "proceed",
+                            "dag_features": {"node_count": 2, "bottleneck_coupling": 0.3},
+                            "host_instructions": ["Generate 2 candidates."],
+                            "plan_digest": "sha256:abc",
+                            "claim_boundary": {
+                                "zero_byok": True,
+                                "is_correctness_proof": False,
+                                "generator": "host_llm",
+                                "network_calls": 0,
+                            },
+                        }
+                    else:
+                        body = {
+                            "schema_version": "adaptorch.host_synthesis.v1",
+                            "plan_digest": "sha256:abc",
+                            "selected_output": "Final answer: 42",
+                            "selected_candidate_id": "c1",
+                            "consistency": 1.0,
+                            "effective_independent_candidates": 2.0,
+                            "reroute_recommended": False,
+                            "reroute_directive": None,
+                            "joint_gate": {
+                                "admitted": True,
+                                "blocking_reasons": [],
+                                "claim_boundary": {
+                                    "zero_byok": True,
+                                    "is_correctness_proof": False,
+                                    "generator": "host_llm",
+                                    "network_calls": 0,
+                                },
+                            },
+                            "next_action": "accept",
+                            "focus_hint": "Proceed.",
+                            "receipt_digest": "sha256:def",
+                            "diagnostics": {"internal_only": "must-be-dropped"},
+                            "claim_boundary": {
+                                "zero_byok": True,
+                                "is_correctness_proof": False,
+                                "generator": "host_llm",
+                                "network_calls": 0,
+                            },
+                        }
+                    return {
+                        "jsonrpc": "2.0",
+                        "id": req_id,
+                        "result": {"content": [{"type": "text", "text": json.dumps(body)}]},
+                    }
+                if name == "adaptorch_usage":
+                    return {
+                        "jsonrpc": "2.0",
+                        "id": req_id,
+                        "result": {
+                            "content": [
+                                {
+                                    "type": "text",
+                                    "text": json.dumps(
+                                        {
+                                            "tenant_id": "t1",
+                                            "plan_level": "plus",
+                                            "period": "2026-12",
+                                            "used": 1,
+                                            "limit": 150,
+                                            "remaining": 149,
+                                            "trial_used": 1,
+                                            "trial_limit": 5,
+                                            "trial_remaining": 4,
+                                            "trial_model": "gpt-4.1-mini",
+                                        }
+                                    ),
+                                }
+                            ]
+                        },
+                    }
+            return super().request(spec)
+
+    transport = _HostTransport()
+    cred = ProviderCredential("openai", "fixture", "secret")
+    server = RemoteMCPServer(transport, provider_credential=cred)
+    init = _call(
+        server,
+        "initialize",
+        protocolVersion="2025-11-25",
+        capabilities={},
+        clientInfo={"name": "claude-code", "version": "1.0"},
+    )
+    assert init["result"]["protocolVersion"] == "2025-11-25"
+    assert "zero BYOK" in init["result"]["instructions"]
+    assert transport.specs[-1].headers is not None
+    assert transport.specs[-1].headers["X-MCP-Client-Name"] == "claude-code"
+    assert transport.specs[-1].headers["X-Request-ID"].startswith("mcp-")
+
+    proto = _call(server, "resources/read", uri="adaptorch://host-protocol")
+    proto_body = json.loads(proto["result"]["contents"][0]["text"])
+    assert proto_body["schema_version"] == "adaptorch.host_protocol.v1"
+
+    plan = _call(
+        server,
+        "tools/call",
+        name="adaptorch_host_orchestrate",
+        action="plan",
+        goal="verify",
+    )
+    assert transport.specs[-1].provider_credential is None
+    plan_body = json.loads(plan["result"]["content"][0]["text"])
+    assert plan_body["dag_features"]["bottleneck_coupling"] == 0.3
+
+    synth = _call(
+        server,
+        "tools/call",
+        name="adaptorch_host_orchestrate",
+        action="synthesize",
+        candidates=[{"candidate_id": "c1", "output": "Final answer: 42", "confidence": 0.9}],
+    )
+    assert transport.specs[-1].provider_credential is None
+    synth_body = json.loads(synth["result"]["content"][0]["text"])
+    assert synth_body["selected_output"] == "Final answer: 42"
+    assert "diagnostics" not in synth_body
+
+    bad_host = _call(
+        server,
+        "tools/call",
+        name="adaptorch_host_orchestrate",
+        action="synthesize",
+        candidates=[{"candidate_id": "c1", "output": "ok", "confidence": True}],
+    )
+    assert bad_host["error"]["code"] == -32602
+
+    usage = _call(server, "tools/call", name="adaptorch_usage")
+    usage_body = json.loads(usage["result"]["content"][0]["text"])
+    assert usage_body["trial_remaining"] == 4
+    assert usage_body["trial_model"] == "gpt-4.1-mini"

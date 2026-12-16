@@ -15,6 +15,10 @@ from adaptorch_mcp.discovery_output import project_capabilities as _project_capa
 from adaptorch_mcp.discovery_output import project_catalog as project_catalog
 from adaptorch_mcp.discovery_output import project_server_info as project_server_info
 from adaptorch_mcp.first_run_receipt_output import project_first_run_receipt
+from adaptorch_mcp.host_orchestration_output import (
+    HOST_ORCHESTRATE_TOOL,
+    project_host_orchestrate,
+)
 from adaptorch_mcp.orchestration_value_output import project_orchestration_value
 from adaptorch_mcp.projection_values import project_scalars as _project_scalars
 from adaptorch_mcp.run_output import project_run_output, project_run_scalars
@@ -32,6 +36,7 @@ _ROUTING_FEATURE_KEYS: Final = frozenset(
         "width_mode",
         "critical_depth",
         "coupling_density",
+        "bottleneck_coupling",
         "parallel_ratio",
         "node_count",
         "edge_count",
@@ -434,6 +439,10 @@ def _project_usage(value: Mapping[str, Any]) -> dict[str, Any] | None:
             "limit",
             "remaining",
             "usage_percentage",
+            "trial_used",
+            "trial_limit",
+            "trial_remaining",
+            "trial_model",
         }
     )
     if not {"used", "limit"}.issubset(value):
@@ -470,6 +479,7 @@ _PROJECTORS: Final[dict[str, _Projector]] = {
     "adaptorch_plan_catalog": project_catalog,
     "adaptorch_verify_candidate": project_verification_report,
     "adaptorch_get_verification_report": project_verification_report,
+    HOST_ORCHESTRATE_TOOL: project_host_orchestrate,
 }
 
 

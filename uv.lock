@@ -13,7 +13,7 @@ members = [
 [[package]]
 name = "adaptorch"
 version = "0.1.2"
-source = { git = "https://github.com/dmae97/adaptorch.git?rev=7452bdf5c6bbde342c62bf022eb2e2d70b8233ac#7452bdf5c6bbde342c62bf022eb2e2d70b8233ac" }
+source = { git = "https://github.com/dmae97/adaptorch.git?rev=547beb035c8730125fc90fa1a5d585c928b2ea31#547beb035c8730125fc90fa1a5d585c928b2ea31" }
 dependencies = [
     { name = "httpx" },
     { name = "pillow" },
@@ -30,7 +30,7 @@ api = [
 
 [[package]]
 name = "adaptorch-cli"
-version = "0.1.7"
+version = "0.1.8"
 source = { editable = "packages/adaptorch-cli" }
 dependencies = [
     { name = "adaptorch-client" },
@@ -41,7 +41,7 @@ requires-dist = [{ name = "adaptorch-client", editable = "packages/adaptorch-cli
 
 [[package]]
 name = "adaptorch-client"
-version = "0.1.7"
+version = "0.1.8"
 source = { editable = "packages/adaptorch-client" }
 
 [package.optional-dependencies]
@@ -63,7 +63,7 @@ provides-extras = ["dev"]
 
 [[package]]
 name = "adaptorch-mcp"
-version = "0.6.3"
+version = "0.6.4"
 source = { editable = "packages/adaptorch-mcp" }
 dependencies = [
     { name = "adaptorch-client" },
@@ -114,7 +114,7 @@ engine = [
 [package.metadata]
 
 [package.metadata.requires-dev]
-engine = [{ name = "adaptorch", extras = ["api"], git = "https://github.com/dmae97/adaptorch.git?rev=7452bdf5c6bbde342c62bf022eb2e2d70b8233ac" }]
+engine = [{ name = "adaptorch", extras = ["api"], git = "https://github.com/dmae97/adaptorch.git?rev=547beb035c8730125fc90fa1a5d585c928b2ea31" }]
 
 [[package]]
 name = "annotated-doc"
