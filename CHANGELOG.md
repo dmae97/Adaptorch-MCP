@@ -4,6 +4,32 @@ All notable changes to the AdaptOrch MCP wrapper are documented here. The wrappe
 delegates runtime behavior to the canonical `adaptorch` engine, so engine-level
 accuracy work is surfaced here as activation/configuration, not duplicated logic.
 
+## [adaptorch-client 0.1.8, adaptorch-cli 0.1.8, adaptorch-mcp 0.6.4] — 2026-12-16
+
+### Added — engine parity (`bottleneck_coupling`, host-LLM orchestration, trial usage, protocol 2025-11-25)
+
+- Project `bottleneck_coupling` in `adaptorch_route_topology` features across both
+  `adaptorch-client` (`TopologyAdvice`) and `adaptorch-mcp` (`output_schema`), fixing
+  fail-closed rejection of routing responses from updated engines.
+- Accept `pesco.lite.initial-routing/v1` routing advice schemas and optional bounded
+  `budget_preflight` cost-downshift recommendations in `adaptorch-client`
+  (`orchestration_value`) and `adaptorch-mcp`.
+- Wire service-advertised zero-BYOK `adaptorch_host_orchestrate` (`plan` and
+  `synthesize`) and resource `adaptorch://host-protocol` with closed argument validation,
+  strict claim-boundary projection (`zero_byok: true`, `is_correctness_proof: false`),
+  and zero provider-credential forwarding.
+- Preserve MCP protocol version `2025-11-25`, bounded `initialize.instructions`,
+  `adaptorch_capabilities` host-orchestration fields (`byok_supported`,
+  `host_llm_kernel`, `server_capabilities.host_orchestration_enabled`), and optional
+  `adaptorch_usage` trial counters (`trial_used`, `trial_limit`, `trial_remaining`,
+  `trial_model`).
+- Forward `X-MCP-Client-Name` (sanitized from `initialize.params.clientInfo.name`) and
+  `X-Request-ID` headers on thin-remote `/v1/mcp` requests.
+- Reconcile hosted plan catalog documentation and offline discovery descriptions to
+  Plus `$29`/mo (150 runs), Pro `$59`/mo (350 runs), Team `$149`/mo (1,000 runs) with a
+  3-day free trial, remove stale `ensemble_members` from offline `adaptorch_run` schema,
+  and bump plugin pins to `adaptorch-mcp==0.6.4`.
+
 ## [adaptorch-mcp 0.6.3] — 2026-11-27
 
 ### Added — engine algorithm wiring (`run-output.v1`, `run-generation.v1`, claim recheck, catalog parity)

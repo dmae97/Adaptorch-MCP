@@ -8,6 +8,7 @@ from functools import cache
 from importlib.resources import files
 from threading import TIMEOUT_MAX
 from typing import Any, Final, Protocol, cast
+from uuid import uuid4
 
 from adaptorch_client.config import ClientConfig
 from adaptorch_client.errors import AdaptOrchAPIError
@@ -16,6 +17,11 @@ from adaptorch_client.routing import routing_arguments
 from adaptorch_client.transport import HTTPTransport, RequestSpec
 from adaptorch_mcp import __version__
 from adaptorch_mcp.audit_output import AUDIT_TOOL_NAMES, valid_audit_arguments
+from adaptorch_mcp.host_orchestration_output import (
+    HOST_ORCHESTRATE_TOOL,
+    HOST_PROTOCOL_URI,
+    valid_host_orchestrate_arguments,
+)
 from adaptorch_mcp.public_schema import ParentContractError, project_remote_tool
 from adaptorch_mcp.response_policy import sanitize_resource_response, sanitize_tool_response
 
@@ -38,9 +44,11 @@ _REMOTE_ACCEPTED_TOOLS: Final = (
     + CANDIDATE_TOOL_NAMES
     + AUDIT_TOOL_NAMES
     + ROUTING_TOOL_NAMES
-    + (RECHECK_TOOL,)
+    + (RECHECK_TOOL, HOST_ORCHESTRATE_TOOL)
 )
-_REMOTE_RESOURCES: Final = frozenset({"adaptorch://server-info", "adaptorch://plans/cloud"})
+_REMOTE_RESOURCES: Final = frozenset(
+    {"adaptorch://server-info", "adaptorch://plans/cloud", HOST_PROTOCOL_URI}
+)
 _FORWARD_METHODS: Final = frozenset(
     {
         "initialize",
@@ -57,7 +65,7 @@ _FORWARD_METHODS: Final = frozenset(
 )
 
 
-_SUPPORTED_PROTOCOLS: Final = ("2025-06-18", "2025-03-26", "2024-11-05")
+_SUPPORTED_PROTOCOLS: Final = ("2025-06-18", "2025-11-25", "2025-03-26", "2024-11-05")
 _MISSING_TOKEN: Final = "ADAPTORCH_CONTROL_PLANE_TOKEN is not configured"
 _DISCOVERY_EMPTY_LISTS: Final = {
     "resources/list": "resources",
@@ -129,6 +137,7 @@ class RemoteMCPServer:
     ) -> None:
         self._transport = transport
         self._provider_credential = provider_credential
+        self._client_name: str | None = None
 
     @classmethod
     def from_config(
@@ -198,6 +207,21 @@ class RemoteMCPServer:
                 routing_arguments(_arguments(message))
             except ValueError:
                 return _error(message, -32602, "Invalid routing arguments")
+        if tool_name == HOST_ORCHESTRATE_TOOL and not valid_host_orchestrate_arguments(
+            _arguments(message)
+        ):
+            return _error(message, -32602, "Invalid tool arguments")
+        if method == "initialize":
+            client_info = _params(message).get("clientInfo")
+            if isinstance(client_info, Mapping):
+                raw_name = client_info.get("name")
+                if (
+                    isinstance(raw_name, str)
+                    and raw_name.strip()
+                    and raw_name.isascii()
+                    and raw_name.isprintable()
+                ):
+                    self._client_name = raw_name.strip()[:64]
         if method == "resources/read":
             uri = _params(message).get("uri")
             if uri not in _REMOTE_RESOURCES:
@@ -248,11 +272,15 @@ class RemoteMCPServer:
             raise ParentContractError("discovery mode has no remote transport")
         billable = tool_name in ("adaptorch_run", RECHECK_TOOL)
         credential = self._provider_credential if billable else None
+        headers: dict[str, str] = {"X-Request-ID": f"mcp-{uuid4().hex[:16]}"}
+        if self._client_name is not None:
+            headers["X-MCP-Client-Name"] = self._client_name
         response = self._transport.request(
             RequestSpec(
                 "POST",
                 "/v1/mcp",
                 payload=cast(Any, dict(message)),
+                headers=headers,
                 provider_credential=credential,
             )
         )
@@ -321,6 +349,11 @@ class RemoteMCPServer:
             capabilities = result.get("capabilities")
             if isinstance(capabilities, dict):
                 capabilities.pop("completions", None)
+            instructions = result.get("instructions")
+            if instructions is not None and (
+                not isinstance(instructions, str) or not 0 < len(instructions) <= 2048
+            ):
+                result.pop("instructions", None)
         return response
 
     @staticmethod

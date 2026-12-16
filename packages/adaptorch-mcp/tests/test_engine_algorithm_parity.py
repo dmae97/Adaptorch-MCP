@@ -940,3 +940,90 @@ def test_client_navigation_algorithms_match_engine() -> None:
     from adaptorch_client import NAVIGATION_ALGORITHMS
 
     assert NAVIGATION_ALGORITHMS == ENGINE_NAVIGATION_ALGORITHMS
+
+
+def test_host_orchestrate_and_protocol_survive_wrapper_projection() -> None:
+    """Engine-authored zero-BYOK host orchestration payloads project cleanly without drift."""
+    from adaptorch_mcp.host_orchestration_output import (
+        HOST_ORCHESTRATE_TOOL,
+        HOST_PROTOCOL_URI,
+        project_host_protocol,
+    )
+
+    server = AdaptOrchMCPServer(backend=FakeBackend())
+    proto_resp = server.handle_message(
+        {
+            "jsonrpc": "2.0",
+            "id": 20,
+            "method": "resources/read",
+            "params": {"uri": HOST_PROTOCOL_URI},
+        }
+    )
+    assert proto_resp is not None and "error" not in proto_resp
+    proto_payload = json.loads(proto_resp["result"]["contents"][0]["text"])
+    assert project_host_protocol(proto_payload) == proto_payload
+
+    plan_resp = server.handle_message(
+        {
+            "jsonrpc": "2.0",
+            "id": 21,
+            "method": "tools/call",
+            "params": {
+                "name": HOST_ORCHESTRATE_TOOL,
+                "arguments": {
+                    "action": "plan",
+                    "goal": "verify parity",
+                    "subtasks": [
+                        {"id": "s1", "description": "a"},
+                        {"id": "s2", "description": "b"},
+                    ],
+                    "dependencies": [{"from": "s1", "to": "s2"}],
+                },
+            },
+        }
+    )
+    assert plan_resp is not None and "error" not in plan_resp
+    plan_payload = _decoded_tool_text(plan_resp)
+    projected_plan = project_tool_output(HOST_ORCHESTRATE_TOOL, plan_payload)
+    assert projected_plan == plan_payload
+    assert "bottleneck_coupling" in projected_plan["dag_features"]
+
+    synth_resp = server.handle_message(
+        {
+            "jsonrpc": "2.0",
+            "id": 22,
+            "method": "tools/call",
+            "params": {
+                "name": HOST_ORCHESTRATE_TOOL,
+                "arguments": {
+                    "action": "synthesize",
+                    "candidates": [
+                        {"candidate_id": "c1", "output": "Final answer: 42", "confidence": 0.9},
+                        {"candidate_id": "c2", "output": "Final answer: 42", "confidence": 0.85},
+                    ],
+                },
+            },
+        }
+    )
+    assert synth_resp is not None and "error" not in synth_resp
+    synth_payload = _decoded_tool_text(synth_resp)
+    projected_synth = project_tool_output(HOST_ORCHESTRATE_TOOL, synth_payload)
+    assert projected_synth is not None
+    assert projected_synth["selected_output"] == synth_payload["selected_output"]
+    assert "diagnostics" not in projected_synth
+
+    caps_resp = server.handle_message(
+        {
+            "jsonrpc": "2.0",
+            "id": 23,
+            "method": "tools/call",
+            "params": {"name": "adaptorch_capabilities", "arguments": {}},
+        }
+    )
+    assert caps_resp is not None
+    caps_payload = _decoded_tool_text(caps_resp)
+    projected_caps = project_tool_output("adaptorch_capabilities", caps_payload)
+    assert projected_caps is not None
+    assert projected_caps["byok_supported"] is False
+    assert projected_caps["host_llm_kernel"]["schema_version"] == "adaptorch.host_protocol.v1"
+    assert projected_caps["server_capabilities"]["host_orchestration_enabled"] is True

@@ -1,7 +1,7 @@
 {
   "schema": "adaptorch-mcp.discovery-catalog/v1",
   "source": {
-    "descriptions": "lifecycle tool and argument descriptions synced with adaptorch engine (include_output + run-output.v1 / run-generation.v1 + Pro/Team catalog)",
+    "descriptions": "lifecycle tool and argument descriptions synced with adaptorch engine (host-LLM orchestration, bottleneck_coupling, trial usage, Plus $29 / Pro $59 / Team $149 catalog)",
     "engine_revision": "fe286c7e6545a1da5b19f2ecb16d38ea8bbd955b",
     "hosted_profile": "tenant /v1/mcp, evidence basis off, candidate verification off",
     "projection": "adaptorch_mcp.thin_remote tools/list projection",
@@ -16,7 +16,7 @@
         "readOnlyHint": false,
         "title": "Run AdaptOrch task"
       },
-      "description": "Submit one task to the AdaptOrch control plane, which routes it through an execution topology, runs it with the configured model provider and synthesizes the outputs. Pass either prompt (with optional context) for a single task, or payload with a subtask DAG. By default the call waits up to timeout_seconds and returns the run summary: run_id, status and artifact references. If the wait ends first, collection_status is 'pending' and the run keeps going; read it with adaptorch_get_run instead of submitting again. Every submission creates a new run and counts against the plan's monthly run quota; model tokens bill to the caller's own provider account. Use adaptorch_get_artifacts for the files of a finished run.",
+      "description": "Submit one task to the AdaptOrch control plane, which routes it through an execution topology, runs it with the configured model provider and synthesizes the outputs. Pass either prompt (with optional context) for a single task, or payload with a subtask DAG. By default the call waits up to timeout_seconds and returns the run summary: run_id, status and artifact references. If the wait ends first, collection_status is 'pending' and the run keeps going; read it with adaptorch_get_run instead of submitting again. Every submission creates a new run and counts against the plan's monthly run quota. When host-LLM orchestration is advertised by the server, prefer adaptorch_host_orchestrate for zero-BYOK self-orchestration. Use adaptorch_get_artifacts for the files of a finished run.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -41,17 +41,8 @@
             "description": "Optional background for prompt, such as file excerpts or constraints. Used only together with prompt.",
             "type": "string"
           },
-          "ensemble_members": {
-            "description": "BYOK request-scoped ensemble fan-out: 2-5 'provider:model' members riding the process provider credential (ADAPTORCH_MCP_PROVIDER, ADAPTORCH_MCP_PROVIDER_MODEL, ADAPTORCH_MCP_PROVIDER_API_KEY). Quota: one run debits one unit regardless of member count; model token cost bills to the caller's own provider account.",
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 5,
-            "minItems": 2,
-            "type": "array"
-          },
           "model": {
-            "description": "Model ID, or 'auto' on control-plane backends to resolve this tenant's provider default or confirmed run history. Provider credentials are still required.",
+            "description": "Model ID, or 'auto' on control-plane backends to resolve the deployment-configured model or tenant defaults.",
             "type": "string"
           },
           "output_extractor": {
@@ -935,7 +926,7 @@
         "readOnlyHint": true,
         "title": "Read AdaptOrch cloud plan catalog"
       },
-      "description": "Return the current AdaptOrch hosted cloud plan catalog (Pro $39, Team $149; 3-day free trial, annual billing available).",
+      "description": "Return the current AdaptOrch hosted cloud plan catalog: Plus $29/mo (150 runs), Pro $59/mo (350 runs), Team $149/mo (1,000 runs), each with a 3-day free trial.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},

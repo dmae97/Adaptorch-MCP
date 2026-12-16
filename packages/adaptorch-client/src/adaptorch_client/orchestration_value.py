@@ -93,6 +93,53 @@ def _claim_boundary(value: JSONValue) -> JSONMapping | None:
     return dict(CLAIM_BOUNDARY_FIELDS)
 
 
+def _optional_model_name(value: JSONValue) -> tuple[bool, str | None]:
+    if value is None:
+        return True, None
+    bounded = _bounded_text(value, max_length=256)
+    return (bounded is not None), bounded
+
+
+def _project_budget_preflight(value: JSONValue) -> JSONMapping | None:
+    if not isinstance(value, Mapping):
+        return None
+    requested_model = _bounded_text(value.get("requested_model"), max_length=256)
+    family_ok, model_family = _optional_model_name(value.get("model_family"))
+    max_cost = _number(value.get("max_cost_usd"))
+    est_ok, estimated_cost = _optional_cost(value.get("estimated_cost_usd"))
+    within_budget = value.get("within_budget")
+    rec_model_ok, rec_model = _optional_model_name(value.get("recommended_downshift_model"))
+    rec_cost_ok, rec_cost = _optional_cost(value.get("recommended_downshift_cost_usd"))
+    rec_save_ok, rec_save = _optional_cost(value.get("recommended_savings_usd"))
+    cheap_model_ok, cheap_model = _optional_model_name(value.get("cheapest_downshift_model"))
+    cheap_cost_ok, cheap_cost = _optional_cost(value.get("cheapest_downshift_cost_usd"))
+    cheap_save_ok, cheap_save = _optional_cost(value.get("cheapest_savings_usd"))
+    if (
+        requested_model is None
+        or not family_ok
+        or max_cost is None
+        or max_cost < 0.0
+        or not est_ok
+        or (within_budget is not None and not isinstance(within_budget, bool))
+        or not (rec_model_ok and rec_cost_ok and rec_save_ok)
+        or not (cheap_model_ok and cheap_cost_ok and cheap_save_ok)
+    ):
+        return None
+    return {
+        "requested_model": requested_model,
+        "model_family": model_family,
+        "max_cost_usd": max_cost,
+        "estimated_cost_usd": estimated_cost,
+        "within_budget": within_budget,
+        "recommended_downshift_model": rec_model,
+        "recommended_downshift_cost_usd": rec_cost,
+        "recommended_savings_usd": rec_save,
+        "cheapest_downshift_model": cheap_model,
+        "cheapest_downshift_cost_usd": cheap_cost,
+        "cheapest_savings_usd": cheap_save,
+    }
+
+
 def project_orchestration_value(value: JSONValue) -> JSONMapping | None:
     """Project one advisory onto its closed public view, or ``None`` on drift."""
     if not isinstance(value, Mapping):
@@ -135,7 +182,7 @@ def project_orchestration_value(value: JSONValue) -> JSONMapping | None:
     ):
         return None
 
-    return {
+    projected: JSONMapping = {
         "verdict": verdict,
         "recommended_action": action,
         "reason": reason,
@@ -152,3 +199,9 @@ def project_orchestration_value(value: JSONValue) -> JSONMapping | None:
         "min_quality_gain": minimum_gain,
         "claim_boundary": claim_boundary,
     }
+    if "budget_preflight" in value and value["budget_preflight"] is not None:
+        preflight = _project_budget_preflight(value["budget_preflight"])
+        if preflight is None:
+            return None
+        projected["budget_preflight"] = preflight
+    return projected

@@ -42,6 +42,7 @@ _FEATURES = frozenset(
         "token_weighted_critical_path",
         "legacy_critical_path_depth",
         "coupling_density",
+        "bottleneck_coupling",
         "parallel_ratio",
         "node_count",
         "edge_count",
@@ -117,10 +118,13 @@ def _scalars(value: Mapping[str, JSONValue], keys: frozenset[str]) -> JSONMappin
     return projected
 
 
+_PESCO_SCHEMAS = frozenset({"pesco.initial-routing/v1", "pesco.lite.initial-routing/v1"})
+
+
 def project_pesco(payload: Mapping[str, JSONValue], topology: str) -> JSONMapping:
     projected = _scalars(payload, _PESCO_FIELDS)
     if (
-        projected.get("schema") != "pesco.initial-routing/v1"
+        projected.get("schema") not in _PESCO_SCHEMAS
         or projected.get("mode") != "advisory"
         or projected.get("selected_topology") != topology
     ):

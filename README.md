@@ -39,7 +39,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/adaptorch-mcp/"><img alt="PyPI adaptorch-mcp 0.6.3" src="https://img.shields.io/badge/PyPI-adaptorch--mcp%200.6.3-0f766e?style=flat-square&logo=pypi&logoColor=white"></a>
+  <a href="https://pypi.org/project/adaptorch-mcp/"><img alt="PyPI adaptorch-mcp 0.6.4" src="https://img.shields.io/badge/PyPI-adaptorch--mcp%200.6.4-0f766e?style=flat-square&logo=pypi&logoColor=white"></a>
   <img alt="Python 3.11 and 3.12" src="https://img.shields.io/badge/python-3.11%20%7C%203.12-3776AB?style=flat-square&logo=python&logoColor=white">
   <img alt="MCP stdio and HTTP" src="https://img.shields.io/badge/MCP-stdio%20%7C%20HTTP-22d3ee?style=flat-square">
   <img alt="License Proprietary" src="https://img.shields.io/badge/license-Proprietary-94a3b8?style=flat-square">
@@ -49,7 +49,7 @@
   <a href="https://glama.ai/mcp/connectors/io.github.dmae97/adaptorch-mcp"><img alt="AdaptOrch MCP connector on Glama" src="https://glama.ai/mcp/connectors/io.github.dmae97/adaptorch-mcp/badges/score.svg"></a>
 </p>
 
-**AdaptOrch MCP** (`adaptorch-mcp` 0.6.3) is the remote-only Model Context Protocol (MCP) server for [AdaptOrch](https://adaptorch.com) — bringing **DAG topology routing**, **multi-model LLM output synthesis**, **bounded generation observations (`run-generation.v1`)**, and **verifiable execution receipts** directly into Claude Code, Cursor, Codex, Gemini CLI, Windsurf, Kimi Code, and Grok. The private engine owns routing and execution on the server; it is not installed by this package. Trace access requires the explicit `full` profile; this adapter does not expose the research-only inference-tape replay API.
+**AdaptOrch MCP** (`adaptorch-mcp` 0.6.4) is the remote-only Model Context Protocol (MCP) server for [AdaptOrch](https://adaptorch.com) — bringing **DAG topology routing**, **zero-BYOK host-LLM self-orchestration (`adaptorch_host_orchestrate`)**, **multi-model LLM output synthesis**, **bounded generation observations (`run-generation.v1`)**, and **verifiable execution receipts** directly into Claude Code, Cursor, Codex, Gemini CLI, Windsurf, Kimi Code, and Grok. The private engine owns routing and execution on the server; it is not installed by this package. Trace access requires the explicit `full` profile; this adapter does not expose the research-only inference-tape replay API.
 
 Use it when your coding agent says a patch works and you want the receipt before you merge, or when a task is too large, too ambiguous, or too expensive to trust to one single-pass response. The [AI-generated patch verification guide](https://adaptorch.com/ai-generated-patch-verification/) shows how to use evidence when reviewing a proposed change.
 
@@ -65,7 +65,7 @@ Before connecting hosted MCP, you can verify whether your coding agent actually 
 adaptorch audit --cmd "pytest -q" --claim-tests-passed --json
 ```
 
-Submit the Zero-Source packet to Ring -1 (Free tier: **30 local receipts/month, no credit card required**):
+Submit the Zero-Source packet to the AdaptOrch hosted receipt API (Free tier: **30 local receipts/month, no credit card required**):
 
 ```bash
 export ADAPTORCH_CONTROL_PLANE_TOKEN="ado_..."
@@ -98,7 +98,7 @@ Example coarse verdicts (`correctness_claim: false` always):
 }
 ```
 
-> Free covers **30 Zero-Source local receipts/month** (no card). Upgrade to **Plus** (`$19`/mo · 300 runs), **Pro** (`$39`/mo · 600 runs + PESCO LITE routing advice), or **Team** (`$79`/mo · 1,500 runs · 5 seats) for daily CI/Stop-hook volume and hosted audit history (14-day free trial; no bundled free LLM, BYOK optional).
+> Free covers **30 Zero-Source local receipts/month** (no card). Upgrade to **Plus** (`$29`/mo · 150 runs), **Pro** (`$59`/mo · 350 runs + PESCO LITE routing advice), or **Team** (`$149`/mo · 1,000 runs) for daily CI/Stop-hook volume and hosted audit history (3-day free trial; zero-BYOK host-LLM self-orchestration supported via `adaptorch_host_orchestrate`).
 
 ## Get your API key
 
@@ -303,11 +303,11 @@ is separate from a PyPI release; see the [source install and BYOK example](packa
 
 ### 3. This package — remote MCP client
 
-`adaptorch-mcp` 0.6.3 is a remote client over the hosted endpoint above; it depends
+`adaptorch-mcp` 0.6.4 is a remote client over the hosted endpoint above; it depends
 only on `adaptorch-client` and never installs or imports the private engine.
 
 ```bash
-uvx --python 3.12 --from adaptorch-mcp==0.6.3 adaptorch-mcp-client --help
+uvx --python 3.12 --from adaptorch-mcp==0.6.4 adaptorch-mcp-client --help
 ```
 
 ## Why Claude Code and coding-agent teams use AdaptOrch MCP
@@ -466,7 +466,7 @@ The aggregate verdict and predefined family gate **did not pass**. The public
 > third-party benchmark.
 
 Run your own workload through the hosted kernel at
-**[adaptorch.com](https://adaptorch.com)** — **Free** (`$0`, 30 Zero-Source local execution receipts/mo, no credit card), **Plus** (`$19`/mo, 300 runs), **Pro** (`$39`/mo, 600 runs + PESCO LITE routing advice), and **Team** (`$79`/mo, 1,500 runs, 5 seats). All three paid plans include a **14-day free trial** and **15% annual billing savings**. No bundled free LLM is included; optional BYOK provider usage is billed separately by your provider;
+**[adaptorch.com](https://adaptorch.com)** — **Free** (`$0`, 30 Zero-Source local execution receipts/mo, no credit card), **Plus** (`$29`/mo, 150 runs), **Pro** (`$59`/mo, 350 runs + PESCO LITE routing advice), and **Team** (`$149`/mo, 1,000 runs). All three paid plans include a **3-day free trial** and annual billing savings;
 confirm current limits in the [plan catalog](https://adaptorch.com/v1/plans) or [pricing.txt](https://adaptorch.com/pricing.txt).
 
 ## Scenario benchmark projection
@@ -632,7 +632,7 @@ explicitly in checked-in MCP client configs for reproducible behavior.
 | --- | --- | --- |
 | `ADAPTORCH_CONTROL_PLANE_TOKEN` | Upstream AdaptOrch token. | Required unless `--api-token` is passed. |
 | `ADAPTORCH_CONTROL_PLANE_BASE_URL` | Base URL used when `--base-url` is omitted. | Trimmed and validated as HTTP(S); do not embed credentials. |
-| `ADAPTORCH_MCP_PROVIDER` | BYOK provider name, or `auto`. | Set with `ADAPTORCH_MCP_PROVIDER_MODEL`; forwarded only on run submission. `auto` uses the one provider whose own key variable is set (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `GOOGLE_API_KEY`, `XAI_API_KEY`, `OPENCODE_GO_API_KEY`, `OPENAI_CODEX_API_KEY`, `WORKBUDDY_API_KEY`, `DEEPSEEK_API_KEY`, `COMMANDCODE_API_KEY`, `DEVIN_SESSION_TOKEN`) and fails closed otherwise. |
+| `ADAPTORCH_MCP_PROVIDER` | BYOK provider name, or `auto`. | Set with `ADAPTORCH_MCP_PROVIDER_MODEL`; forwarded only on run submission. `auto` uses the one provider whose own key variable is set (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `GOOGLE_API_KEY`, `XAI_API_KEY`, `OPENCODE_GO_API_KEY`, `OPENAI_CODEX_API_KEY`, `WORKBUDDY_API_KEY`, `DEEPSEEK_API_KEY`, `COMMANDCODE_API_KEY`) and fails closed otherwise. |
 | `ADAPTORCH_MCP_PROVIDER_MODEL` | BYOK provider model. | Set with `ADAPTORCH_MCP_PROVIDER`; forwarded only on run submission. |
 | `ADAPTORCH_MCP_PROVIDER_API_KEY` | BYOK provider secret or OAuth access token. | Process-local, omitted from tool schemas/bodies and non-run requests; optional only for keyless providers. |
 | `ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND` | Caller-owned rotating token helper. | Mutually exclusive with the static key; invoked once per submission, never for polling or error redaction. |
@@ -717,12 +717,13 @@ validating a specific hosted/core release.
 | `adaptorch_list_runs` | List recent runs. |
 | `adaptorch_get_traces` | Read execution traces (`full` profile only). |
 | `adaptorch_cancel_run` | Request run cancellation (write/destructive; keep manually approved). |
-| `adaptorch_route_topology` | Route a DAG through AdaptOrch's topology router and price the routed topology against the baseline (authenticated hosted advice in thin remote; local oracle in `full` profile only). |
-| `adaptorch_recheck_claim` | Opt-in BYOK claim recheck against only the supplied quotes when advertised by the authenticated control plane. |
+| `adaptorch_route_topology` | Route a DAG through AdaptOrch's topology router (including `bottleneck_coupling` and optional `budget_preflight`) and price the routed topology against the baseline (authenticated hosted advice in thin remote; local oracle in `full` profile only). |
+| `adaptorch_host_orchestrate` | Opt-in zero-BYOK host-LLM self-orchestration (`action='plan'` / `action='synthesize'`) when advertised by the authenticated control plane, paired with `adaptorch://host-protocol`. |
+| `adaptorch_recheck_claim` | Opt-in claim recheck against only the supplied quotes when advertised by the authenticated control plane. |
 | `adaptorch_server_metrics` | Read redacted MCP server metrics. |
-| `adaptorch_capabilities` | Read synthesis modes, topologies, extractors, verifier/VERA vocabularies, connectors, server features, and plan catalog. |
-| `adaptorch_usage` | Read the calling tenant's usage window (plan level, period, used, limit, remaining, percentage). |
-| `adaptorch_plan_catalog` | Read hosted plan catalog (Free `$0` / Plus `$19` / Pro `$39` / Team `$79`; 14-day free trial, 15% annual savings). |
+| `adaptorch_capabilities` | Read synthesis modes, topologies, extractors, verifier/VERA vocabularies, connectors, host-orchestration capabilities, server features, and plan catalog. |
+| `adaptorch_usage` | Read the calling tenant's usage window (plan level, period, used, limit, remaining, percentage, and optional trial counters). |
+| `adaptorch_plan_catalog` | Read hosted plan catalog (Plus `$29` / Pro `$59` / Team `$149`; 3-day free trial, annual billing available). |
 
 The default `remote` profile exposes the nine tools other than `adaptorch_get_traces` and `adaptorch_route_topology`. The engine's read-only `adaptorch_navigate_evidence` (fixed evidence-pack navigation, `algorithm_version` defaulting to `graph_v5`) is likewise `full`-profile only. `adaptorch_get_run` publishes a closed `outputSchema` and safe `structuredContent`; its optional `correctness_wall` is advisory observability, not a correctness proof, selector decision, or apply authorization.
 
@@ -791,7 +792,7 @@ Provider keys are kept in the local MCP process environment, omitted from MCP to
 ## Agent discovery & comparisons
 
 - **Start free (no card)**: 30 Zero-Source local receipts/month via `adaptorch audit` → [adaptorch.com/app/signup](https://adaptorch.com/app/signup)
-- **Plans & 14-day free trial**: [adaptorch.com/app/pricing](https://adaptorch.com/app/pricing) · [pricing.txt](https://adaptorch.com/pricing.txt) · [live plan catalog API](https://adaptorch.com/v1/plans)
+- **Plans & 3-day free trial**: [adaptorch.com/app/pricing](https://adaptorch.com/app/pricing) · [pricing.txt](https://adaptorch.com/pricing.txt) · [live plan catalog API](https://adaptorch.com/v1/plans)
 - **Integration guides**: [Claude Code](https://adaptorch.com/integrations/claude-code/) · [Cursor](https://adaptorch.com/integrations/cursor/) · [Codex](https://adaptorch.com/integrations/codex/) · [MCP setup docs](https://adaptorch.com/mcp-docs)
 - **Verification guides & demo**: [Verify AI-generated code](https://adaptorch.com/verify-ai-generated-code/) · [AI code review before merge](https://adaptorch.com/ai-code-review-before-merge/) · [Agent Run Record](https://adaptorch.com/agent-run-record/) · [Interactive demo](https://adaptorch.com/demo/)
 - **Tool comparisons**: [AI PR review tools hub](https://adaptorch.com/compare/ai-pr-review-tools/) · [AdaptOrch vs Claude Code Review](https://adaptorch.com/compare/adaptorch-vs-claude-code-review/) · [AdaptOrch vs CodeRabbit](https://adaptorch.com/compare/adaptorch-vs-coderabbit/) · [AdaptOrch vs GitHub Copilot code review](https://adaptorch.com/compare/adaptorch-vs-copilot-code-review/)

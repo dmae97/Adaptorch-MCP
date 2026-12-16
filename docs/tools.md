@@ -38,11 +38,12 @@ engine/maintainer surface, not tools enabled by the public thin client.
 | `adaptorch_list_runs` | read | List recent control-plane runs. |
 | `adaptorch_get_traces` | read/full only | Fetch execution traces for a run. |
 | `adaptorch_cancel_run` | write/destructive | Request cancellation for an in-flight run. Keep manually approved. |
-| `adaptorch_route_topology` | read/local/full only | Route a DAG locally through AdaptOrch's topology router and price the routed topology against the baseline. |
+| `adaptorch_route_topology` | read/local/full only | Route a DAG locally through AdaptOrch's topology router (including `bottleneck_coupling` and optional `budget_preflight`) and price the routed topology against the baseline. |
+| `adaptorch_host_orchestrate` | read/opt-in | Zero-BYOK host-LLM self-orchestration (`plan` and `synthesize`) when advertised by the authenticated control plane, paired with resource `adaptorch://host-protocol`. |
 | `adaptorch_server_metrics` | read/local | Read redacted MCP server metrics. |
-| `adaptorch_capabilities` | read/local | Read synthesis modes, topologies, extractors, verifier/VERA vocabularies, connectors, server features, and plan catalog. |
-| `adaptorch_usage` | read | Read the calling tenant's usage window: plan level, period, used, limit, remaining, percentage. |
-| `adaptorch_plan_catalog` | read/local | Read hosted plan catalog (Free `$0` / Plus `$19` / Pro `$39` / Team `$79`; 14-day free trial, 15% annual savings). |
+| `adaptorch_capabilities` | read/local | Read synthesis modes, topologies, extractors, verifier/VERA vocabularies, connectors, host-orchestration capabilities, server features, and plan catalog. |
+| `adaptorch_usage` | read | Read the calling tenant's usage window: plan level, period, used, limit, remaining, percentage, and optional trial counters. |
+| `adaptorch_plan_catalog` | read/local | Read hosted plan catalog (Plus `$29` / Pro `$59` / Team `$149`; 3-day free trial, annual billing available). |
 
 ## Optional existing-candidate verification
 

@@ -40,7 +40,7 @@ OFF failed on `threejs-voxel-world` (GLSL reserved word `patch` shader crash) an
 ## Install
 
 ```bash
-pip install --upgrade "adaptorch-mcp>=0.6.3,<0.7"
+pip install --upgrade "adaptorch-mcp>=0.6.4,<0.7"
 adaptorch-mcp-client --help
 ```
 
@@ -50,7 +50,7 @@ Use `adaptorch-mcp-client` to select this remote client explicitly. The
 One-shot with `uvx`, without an engine checkout:
 
 ```bash
-uvx --from "adaptorch-mcp==0.6.3" adaptorch-mcp-client --help
+uvx --from "adaptorch-mcp==0.6.4" adaptorch-mcp-client --help
 ```
 
 For contributors inside this monorepo:
@@ -148,7 +148,7 @@ For `adaptorch-mcp`, the public wrapper resolves the control-plane URL in this o
 | --- | --- | --- |
 | `ADAPTORCH_CONTROL_PLANE_TOKEN` | Upstream AdaptOrch API key (`ado_live_*`/`ado_test_*`, legacy `ak_*`) from `/app/api-keys`. | Required unless `--api-token` is passed. |
 | `ADAPTORCH_CONTROL_PLANE_BASE_URL` | Base URL used when `--base-url` is omitted. | Trimmed and validated as HTTP(S); do not embed credentials. |
-| `ADAPTORCH_MCP_PROVIDER` | BYOK provider name, or `auto`. | Set with `ADAPTORCH_MCP_PROVIDER_MODEL`; run submission only. `auto` uses the one provider whose own key variable is set (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `GOOGLE_API_KEY`, `XAI_API_KEY`, `OPENCODE_GO_API_KEY`, `OPENAI_CODEX_API_KEY`, `WORKBUDDY_API_KEY`, `DEEPSEEK_API_KEY`, `COMMANDCODE_API_KEY`, `DEVIN_SESSION_TOKEN`) and fails closed otherwise. |
+| `ADAPTORCH_MCP_PROVIDER` | BYOK provider name, or `auto`. | Set with `ADAPTORCH_MCP_PROVIDER_MODEL`; run submission only. `auto` uses the one provider whose own key variable is set (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `GOOGLE_API_KEY`, `XAI_API_KEY`, `OPENCODE_GO_API_KEY`, `OPENAI_CODEX_API_KEY`, `WORKBUDDY_API_KEY`, `DEEPSEEK_API_KEY`, `COMMANDCODE_API_KEY`) and fails closed otherwise. |
 | `ADAPTORCH_MCP_PROVIDER_MODEL` | BYOK provider model. | Set with `ADAPTORCH_MCP_PROVIDER`; run submission only. |
 | `ADAPTORCH_MCP_PROVIDER_API_KEY` | BYOK provider key. | Process-local and secret-safe; optional only for keyless providers. Mutually exclusive with `ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND`. |
 | `ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND` | Rotating BYOK credential. | Caller-owned command (no shell) printing only the access token; resolved once per submission, never for polling or redaction. |
@@ -188,7 +188,7 @@ and MCP `prefer_ensemble_singleton`.
 | `adaptorch_server_metrics` | Read redacted MCP server metrics. |
 | `adaptorch_capabilities` | Read synthesis modes, topologies, extractors, verifier/VERA vocabularies, connectors, server features, and plan catalog. |
 | `adaptorch_usage` | Read the calling tenant's usage window (plan level, period, used, limit, remaining, percentage). |
-| `adaptorch_plan_catalog` | Read hosted plan catalog (Pro `$39`/mo, Team `$149`/mo; 3-day free trial, annual discount). |
+| `adaptorch_plan_catalog` | Read hosted plan catalog (Plus `$29`/mo, Pro `$59`/mo, Team `$149`/mo; 3-day free trial, annual discount). |
 
 `adaptorch_get_traces` and `adaptorch_route_topology` are available only when `ADAPTORCH_MCP_EXPOSURE_PROFILE=full`. In the default profile, run diagnostics and telemetry are redacted, run-resource templates are hidden, completions are disabled, and server events are not broadcast to SSE subscribers.
 
