@@ -9,6 +9,7 @@ import subprocess
 from collections.abc import Mapping, Sequence
 
 from adaptorch_client.provider import ProviderCredential
+from adaptorch_mcp import __version__
 from adaptorch_mcp.security_policy import validate_http_binding, validate_separate_tokens
 from adaptorch_mcp.thin_remote import RemoteMCPServer
 
@@ -32,6 +33,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="adaptorch-mcp", description="Remote AdaptOrch MCP client"
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--transport", choices=["stdio", "http"], default="stdio")
     parser.add_argument("--base-url", default=_HOSTED_URL)
     parser.add_argument("--api-token")

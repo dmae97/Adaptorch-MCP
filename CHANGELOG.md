@@ -4,6 +4,15 @@ All notable changes to the AdaptOrch MCP wrapper are documented here. The wrappe
 delegates runtime behavior to the canonical `adaptorch` engine, so engine-level
 accuracy work is surfaced here as activation/configuration, not duplicated logic.
 
+## Unreleased
+
+- Align the CLI, MCP, Python SDK and code-free bundle on 0.6.5. Both adapters
+  pin the matching SDK. Upgrade them together in a shared environment.
+- Add credential-free `--version` commands and `adaptorch_client.__version__`.
+  Check the release set before building public wheels. Keep plugins on a
+  published wheel until its replacement is available.
+- Document read-only pull request checks using the pinned GitHub Action.
+
 ## [adaptorch-client 0.1.8, adaptorch-cli 0.1.8, adaptorch-mcp 0.6.4] — 2026-12-16
 
 ### Added — engine parity (`bottleneck_coupling`, host-LLM orchestration, trial usage, protocol 2025-11-25)

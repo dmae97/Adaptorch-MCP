@@ -21,12 +21,13 @@ def _json(path: Path) -> dict[str, Any]:
     return value
 
 
-def test_kimi_and_grok_reference_the_same_published_remote_client() -> None:
-    project = tomllib.loads((ROOT / "packages/adaptorch-mcp/pyproject.toml").read_text())
-    expected_version = project["project"]["version"]
+def test_kimi_grok_and_cursor_reference_the_same_published_remote_client() -> None:
+    workspace = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    expected_version = workspace["tool"]["adaptorch"]["published-mcp"]
     kimi = _json(ROOT / "kimi.plugin.json")
     grok = _json(GROK_PLUGIN / ".mcp.json")
-    servers = [kimi["mcpServers"]["adaptorch"], grok["mcpServers"]["adaptorch"]]
+    cursor = _json(ROOT / "plugins/adaptorch-cursor/mcp.json")
+    servers = [plugin["mcpServers"]["adaptorch"] for plugin in (kimi, grok, cursor)]
 
     for server in servers:
         assert server["command"] == "uvx"

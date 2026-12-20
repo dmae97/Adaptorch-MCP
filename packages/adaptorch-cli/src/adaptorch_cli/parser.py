@@ -5,6 +5,8 @@ import re
 import sys
 from collections.abc import Sequence
 
+from adaptorch_cli import __version__
+
 _DEFAULT_API_URL = "https://adaptorch.com"
 _CREDENTIAL_FLAGS = ("--token", "--api-key")
 _IDEMPOTENCY_KEY_RE = re.compile(
@@ -110,6 +112,7 @@ def _add_run_commands(parent: argparse._SubParsersAction[argparse.ArgumentParser
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="adaptorchctl")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument(
         "--api-url",
         default=None,

@@ -29,7 +29,7 @@
   ·
   <a href="docs/github-action.md">GitHub Action</a>
   ·
-  <a href="https://github.com/marketplace/actions/adaptorch-run-and-evidence">GitHub Marketplace</a>
+  <a href="https://github.com/marketplace/actions/adaptorch-pesco-lite-pr-guard">GitHub Marketplace</a>
   ·
   <a href="docs/remote-service-distribution.md">Remote service boundary</a>
   ·
@@ -39,7 +39,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/adaptorch-mcp/"><img alt="PyPI adaptorch-mcp 0.6.4" src="https://img.shields.io/badge/PyPI-adaptorch--mcp%200.6.4-0f766e?style=flat-square&logo=pypi&logoColor=white"></a>
+  <a href="https://pypi.org/project/adaptorch-mcp/"><img alt="PyPI adaptorch-mcp" src="https://img.shields.io/pypi/v/adaptorch-mcp?style=flat-square&logo=pypi&logoColor=white"></a>
   <img alt="Python 3.11 and 3.12" src="https://img.shields.io/badge/python-3.11%20%7C%203.12-3776AB?style=flat-square&logo=python&logoColor=white">
   <img alt="MCP stdio and HTTP" src="https://img.shields.io/badge/MCP-stdio%20%7C%20HTTP-22d3ee?style=flat-square">
   <img alt="License Proprietary" src="https://img.shields.io/badge/license-Proprietary-94a3b8?style=flat-square">
@@ -49,7 +49,7 @@
   <a href="https://glama.ai/mcp/connectors/io.github.dmae97/adaptorch-mcp"><img alt="AdaptOrch MCP connector on Glama" src="https://glama.ai/mcp/connectors/io.github.dmae97/adaptorch-mcp/badges/score.svg"></a>
 </p>
 
-**AdaptOrch MCP** (`adaptorch-mcp` 0.6.4) is the remote-only Model Context Protocol (MCP) server for [AdaptOrch](https://adaptorch.com) — bringing **DAG topology routing**, **zero-BYOK host-LLM self-orchestration (`adaptorch_host_orchestrate`)**, **multi-model LLM output synthesis**, **bounded generation observations (`run-generation.v1`)**, and **verifiable execution receipts** directly into Claude Code, Cursor, Codex, Gemini CLI, Windsurf, Kimi Code, and Grok. The private engine owns routing and execution on the server; it is not installed by this package. Trace access requires the explicit `full` profile; this adapter does not expose the research-only inference-tape replay API.
+**AdaptOrch MCP** (`adaptorch-mcp`) is the remote-only Model Context Protocol (MCP) server for [AdaptOrch](https://adaptorch.com) — bringing **DAG topology routing**, **zero-BYOK host-LLM self-orchestration (`adaptorch_host_orchestrate`)**, **multi-model LLM output synthesis**, **bounded generation observations (`run-generation.v1`)**, and **verifiable execution receipts** directly into Claude Code, Cursor, Codex, Gemini CLI, Windsurf, Kimi Code, and Grok. The private engine owns routing and execution on the server; it is not installed by this package. Trace access requires the explicit `full` profile; this adapter does not expose the research-only inference-tape replay API.
 
 Use it when your coding agent says a patch works and you want the receipt before you merge, or when a task is too large, too ambiguous, or too expensive to trust to one single-pass response. The [AI-generated patch verification guide](https://adaptorch.com/ai-generated-patch-verification/) shows how to use evidence when reviewing a proposed change.
 
@@ -57,7 +57,17 @@ Use it when your coding agent says a patch works and you want the receipt before
 Claude Code → AdaptOrch MCP → route topology → run with synthesis → retrieve artifacts
 ```
 
-## Zero-Source Local Execution Receipt CLI (30 Free/mo, No Card)
+## Check a pull request without an API key
+
+[Review the GitHub Actions setup](https://adaptorch.com/ai-pr-review/?utm_source=github&utm_medium=docs&utm_campaign=pr_checks#github-review) or read the
+[version-pinned example](docs/github-action.md). The PR guard checks the diff
+on your runner. A missing test-file change is a review signal. To see whether
+tests ran, inspect the test job or configure a check command in a trusted workflow.
+
+### Local execution receipts with the separate `adaptorch audit` command
+
+The examples below require the separate audit executable. The public
+`adaptorch-cli` package installs `adaptorchctl` for the hosted API.
 
 Before connecting hosted MCP, you can verify whether your coding agent actually ran tests (`FAIL` on zero tests executed) or weakened them with `assert True`, `it.skip`, or deleted assertions (`HOLD`) — **locally or in CI without uploading source code or local file paths**.
 
@@ -102,7 +112,7 @@ Example coarse verdicts (`correctness_claim: false` always):
 
 ## Get your API key
 
-AdaptOrch requires authentication. Get your token in two steps:
+Hosted API calls require authentication. Get your token in two steps:
 
 1. **Sign up** → [adaptorch.com/app/signup](https://adaptorch.com/app/signup)
 2. **Create an API key** → [adaptorch.com/app/api-keys](https://adaptorch.com/app/api-keys) → generate a key (starts with `ado_`)
@@ -190,21 +200,23 @@ AdaptOrch MCP follows the AdaptOrch research line. The [official AdaptOrch resea
 The [official client reference](https://adaptorch.com/clients/) lists the public MCP, CLI and Python SDK clients. There are four ways in. Pick by what you are: a Claude Code user, an agent, a program, or a
 terminal.
 
-> **Release status (2026-11-03):** `adaptorch-mcp` 0.6.1, `adaptorch-cli` 0.1.6 and
-> `adaptorch-client` 0.1.6 are published. `adaptorch-mcp` 0.6.x is a remote client with
-> no engine dependency. It forwards MCP calls to `POST /v1/mcp`; adaptorch.com serves that
-> path since 2026-11-03 (before that, every 0.6.0 call failed with "Remote MCP request failed").
-> `adaptorch-mcp` 0.3.0–0.5.2 depend on the engine distribution and do not install
-> against the code-free `adaptorch` 0.2.0; use 0.6.0 or later.
+The SDK (`adaptorch-client`), terminal client (`adaptorch-cli`) and MCP adapter
+(`adaptorch-mcp`) share version **0.6.5 in this checkout**. Each adapter pins
+the matching SDK. Install all three together from this checkout with Python
+3.11 or 3.12 to check the versions locally, without API credentials.
 
-**Source update (2026-10-26, not a publication):** the workspace engine pin moves to
-`a490658c`, the revision the engine's runbook last recorded as served by the hosted
-control plane. `adaptorch-client` and
-`adaptorch-cli` 0.1.5 reuse keep-alive connections for reads (TLS 1.2 minimum, one
-CA-store load per client), type the evidence verification verdict, and parse large
-responses about twice as fast. The local MCP connector shares the same transport, its
-HTTP listener is bounded, and `adaptorchctl run wait` now honours `--timeout`. See
-[network and transport notes](#network-and-transport-notes).
+```bash
+python -m pip install ./packages/adaptorch-client ./packages/adaptorch-cli ./packages/adaptorch-mcp
+adaptorchctl --version
+adaptorch-mcp --version
+python -c "import adaptorch_client as sdk; print(sdk.__version__)"
+```
+
+PyPI publication is separate. Check the [SDK](https://pypi.org/project/adaptorch-client/),
+[CLI](https://pypi.org/project/adaptorch-cli/) and [MCP](https://pypi.org/project/adaptorch-mcp/)
+release pages for published versions. Upgrade the three packages in one command
+to avoid retaining a previous SDK pin. The private engine and GitHub Action
+follow their own release schedules.
 
 **Source update (2026-09-08, not a publication):** this checkout adds request-scoped
 SDK BYOK, bounded read-only polling, subject-bound responses and typed algorithm
@@ -303,11 +315,11 @@ is separate from a PyPI release; see the [source install and BYOK example](packa
 
 ### 3. This package — remote MCP client
 
-`adaptorch-mcp` 0.6.4 is a remote client over the hosted endpoint above; it depends
+`adaptorch-mcp` is a remote client over the hosted endpoint above; it depends
 only on `adaptorch-client` and never installs or imports the private engine.
 
 ```bash
-uvx --python 3.12 --from adaptorch-mcp==0.6.4 adaptorch-mcp-client --help
+uvx --python 3.12 --from "adaptorch-mcp>=0.6.4,<0.7" adaptorch-mcp-client --help
 ```
 
 ## Why Claude Code and coding-agent teams use AdaptOrch MCP
@@ -734,13 +746,11 @@ readers unless those payloads are already sanitized.
 
 ## GitHub Action
 
-Run a task from a trusted workflow with the [GitHub Action](docs/github-action.md).
-The [Marketplace preview](https://github.com/marketplace/actions/adaptorch-run-and-evidence)
-uses a separate repository containing only the remote Action and public API client;
-no private engine is installed on the runner. It reports execution and verification
-separately and can optionally save a JSON run report. API credentials belong in
-GitHub Secrets. Its tests use a loopback fixture and do not incur model charges;
-compatibility with a hosted deployment still needs a real run.
+Use [AdaptOrch PESCO-LITE PR Guard](https://github.com/marketplace/actions/adaptorch-pesco-lite-pr-guard)
+to flag possible secret changes and source edits without test changes on a pull request.
+The [setup guide](https://adaptorch.com/ai-pr-review/?utm_source=github&utm_medium=docs&utm_campaign=pr_checks#github-review) covers the pull request review flow.
+[Examples and permissions](docs/github-action.md) cover the read-only start,
+optional PR comments and hosted runs.
 
 ## Branding assets
 
@@ -750,9 +760,8 @@ compatibility with a hosted deployment still needs a real run.
 
 ## Public release checklist
 
-**The current local MCP wrapper is blocked by the public-wheel gate because it
-depends on the private engine.** Build/test success and a publish dry-run are not
-permission to publish that wheel. The engine-free SDK/CLI have separate wheel gates.
+Run the public wheel gate for every distribution. It checks the client versions
+and rejects wheels containing private engine code or dependencies.
 
 For local validation only:
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -50,9 +51,11 @@ def test_meta_package_wheel_has_no_code_and_requires_only_the_thin_clients(
         for line in metadata.splitlines()
         if line.startswith("Requires-Dist: ")
     )
-    assert requires == ["adaptorch-cli<0.2,>=0.1", "adaptorch-client<0.2,>=0.1"], requires
+    project = tomllib.loads((PACKAGE_DIR / "pyproject.toml").read_text())["project"]
+    version = project["version"]
+    assert requires == [f"adaptorch-cli=={version}", f"adaptorch-client=={version}"], requires
     assert "Name: adaptorch" in metadata
-    assert "Version: 0.2.0" in metadata
+    assert f"Version: {version}" in metadata.splitlines()
 
     result = _gate("--wheel", str(wheel), "--distribution", "adaptorch")
     assert result.returncode == 0, result.stdout + result.stderr
