@@ -5,6 +5,7 @@ import json
 import math
 import os
 import sys
+import tempfile
 import uuid
 from collections.abc import Sequence
 from pathlib import Path
@@ -365,6 +366,25 @@ def _run_report(
     return {**report.to_payload(), "path": str(out)}
 
 
+def _save_graph(
+    graph: JSONMapping, target: Path, parser: argparse.ArgumentParser,
+) -> JSONMapping:
+    nodes, edges = graph.get("nodes"), graph.get("edges")
+    if not isinstance(nodes, list) or not isinstance(edges, list):
+        raise AdaptOrchAPIError("invalid workspace graph")
+    # Publish the complete private file only if the destination is still unused.
+    try:
+        with tempfile.TemporaryDirectory(dir=target.parent) as folder:
+            staged = Path(folder) / "graph.json"
+            with staged.open("x", encoding="utf-8") as stream:
+                staged.chmod(0o600)
+                json.dump(graph, stream, ensure_ascii=False, allow_nan=False)
+            os.link(staged, target)
+    except OSError:
+        parser.error("could not create --output graph file; choose a new writable path")
+    return {"nodes": len(nodes), "edges": len(edges)}
+
+
 def _execute(
     args: argparse.Namespace,
     api_url: str,
@@ -388,7 +408,7 @@ def _execute(
         case "route":
             arguments = _read_submit_payload(args.file, parser)
             return _result_payload(_require_client(api_url).route_topology(arguments)), False
-        case "navigate":
+        case "navigate" | "navigation":
             document = _read_json_value(args.evidence_pack, parser, "--evidence-pack")
             pack = document.get("evidence_pack") if isinstance(document, dict) else document
             if not isinstance(pack, list):
@@ -398,6 +418,17 @@ def _execute(
                 parser.error("--evidence-pack must hold a JSON array of evidence objects")
             question: str = args.question
             algorithm: str = args.algorithm
+            scope = (args.tenant_id, args.workspace_id, args.graph_output)
+            if any(value is not None for value in scope):
+                if not all(scope) or algorithm != "graph_v5":
+                    parser.error("use --tenant-id, --workspace-id and --output with graph_v5")
+                target = Path(args.graph_output)
+                if target.exists() or target.is_symlink() or not target.parent.is_dir():
+                    parser.error("--output must be a new file in an existing directory")
+                graph = _require_client(api_url).build_workspace_graph(
+                    question, items, tenant_id=args.tenant_id, workspace_id=args.workspace_id,
+                )
+                return _save_graph(graph.to_payload(), target, parser), False
             navigation = _require_client(api_url).navigate_evidence(
                 question, items, algorithm_version=algorithm
             )

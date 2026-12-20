@@ -1,5 +1,12 @@
 # adaptorch-mcp
 
+For hosted GraphRAG, set `ADAPTORCH_CONTROL_PLANE_TOKEN` to your tenant API
+key in the host environment and run `adaptorch-mcp --transport stdio`. Call
+`adaptorch_navigate_evidence` with `question`, `tenant_id`, `workspace_id` and
+`evidence_pack`. The pack goes to AdaptOrch. Use only approved evidence.
+Save the JSON text at `result.content[0].text` as a private file to open in
+the matching dashboard workspace. Do not save the JSON-RPC wrapper.
+
 Run responses may expose versioned `verification_diagnostics` as bounded
 observations, including an untrusted `project_report` from explicit PDF checks.
 `verification_diagnostics_schema_version` is `verification.diagnostics/v1`.

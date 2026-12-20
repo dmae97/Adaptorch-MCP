@@ -1,5 +1,25 @@
 # adaptorch-client
 
+## Hosted GraphRAG
+
+```python
+import os
+from adaptorch_client import AdaptOrchClient, ClientConfig
+
+with AdaptOrchClient(ClientConfig(api_url="https://adaptorch.com",
+                                api_key=os.environ["ADAPTORCH_API_KEY"])) as client:
+    graph = client.build_workspace_graph(
+        "When is maintenance?",
+        [{"source_id": "notice", "chunk": "a", "evidence_text": "Maintenance starts Friday."}],
+        tenant_id=os.environ["ADAPTORCH_TENANT_ID"], workspace_id="default",
+    )
+    print(len(graph.to_payload()["nodes"]))
+```
+
+The call sends your evidence to AdaptOrch. Match the dashboard's tenant and
+workspace labels. Keep the JSON from `graph.to_payload()` private because it
+includes all original evidence. Links describe shared terms only.
+
 `Run` and `EvidenceReport` offer optional typed `verification_diagnostics` and
 `verification_diagnostics_schema_version` (`verification.diagnostics/v1`).
 `VerificationDiagnostic` carries a closed code, source, scope and optional tool

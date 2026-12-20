@@ -1,5 +1,19 @@
 # adaptorch-cli
 
+## GraphRAG workspace export
+
+Use `adaptorchctl auth login` and copy both labels from your dashboard.
+This sends the question and approved evidence to AdaptOrch. Use a new output
+path. The CLI writes all originals to that private file and prints only counts.
+
+```sh
+adaptorchctl navigate --tenant-id=team --workspace-id=default \
+  --question "When is maintenance?" --evidence-pack evidence.json --output graph.json
+```
+
+Open the file in the same workspace at `/app/graphrag-poc`. Omit all three
+export options to use the original navigation response.
+
 Run/evidence JSON may include the SDK's safe, versioned `verification_diagnostics`.
 Project reports remain untrusted observations. Invalid optional metadata is
 omitted by the SDK, including in CLI JSON; it does not turn a valid run response

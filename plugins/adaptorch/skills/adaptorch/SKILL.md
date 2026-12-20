@@ -37,6 +37,7 @@ Never ask the user to paste either key into chat, tool arguments or a committed 
 | `adaptorch_capabilities` | List the synthesis modes and options the service accepts right now |
 | `adaptorch_usage` | Show the plan, period, runs used and runs remaining |
 | `adaptorch_plan_catalog` | Show the current plans |
+| `adaptorch_navigate_evidence` | With user-approved evidence, send a pack to the hosted graph service. Use the dashboard tenant and workspace, then save only the returned JSON text as graph.json. It contains full source text. |
 | `adaptorch_server_metrics` | Show call counts and latency for this MCP server |
 
 The service may also advertise `adaptorch_verify_candidate` and

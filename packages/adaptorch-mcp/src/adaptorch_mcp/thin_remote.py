@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from copy import deepcopy
 from functools import cache
@@ -15,6 +16,7 @@ from adaptorch_client.errors import AdaptOrchAPIError
 from adaptorch_client.provider import ProviderCredential
 from adaptorch_client.routing import routing_arguments
 from adaptorch_client.transport import HTTPTransport, RequestSpec
+from adaptorch_client.workspace import WORKSPACE_TOOL, parse_graph, validate_arguments
 from adaptorch_mcp import __version__
 from adaptorch_mcp.audit_output import AUDIT_TOOL_NAMES, valid_audit_arguments
 from adaptorch_mcp.host_orchestration_output import (
@@ -35,6 +37,7 @@ REMOTE_TOOL_NAMES: Final = (
     "adaptorch_capabilities",
     "adaptorch_usage",
     "adaptorch_plan_catalog",
+    WORKSPACE_TOOL,
 )
 CANDIDATE_TOOL_NAMES: Final = ("adaptorch_verify_candidate", "adaptorch_get_verification_report")
 ROUTING_TOOL_NAMES: Final = ("adaptorch_route_topology",)
@@ -183,6 +186,11 @@ class RemoteMCPServer:
         tool_name = self._tool_name(message) if method == "tools/call" else None
         if method == "tools/call" and tool_name not in _REMOTE_ACCEPTED_TOOLS:
             return _error(message, -32601, "Method not found")
+        if tool_name == WORKSPACE_TOOL:
+            try:
+                validate_arguments(_arguments(message))
+            except ValueError:
+                return _error(message, -32602, "Invalid workspace graph arguments")
         if tool_name == RECHECK_TOOL:
             args = _arguments(message)
             if (
@@ -233,9 +241,13 @@ class RemoteMCPServer:
                 return _error(message, -32603, "Discovery catalog unavailable")
         try:
             response = self._forward(message, tool_name=tool_name)
+            if tool_name == WORKSPACE_TOOL:
+                graph = parse_graph(response, message["id"], _arguments(message))
+                item = {"type": "text", "text": json.dumps(graph.to_payload(), ensure_ascii=False)}
+                return {"jsonrpc": "2.0", "id": message["id"], "result": {"content": [item]}}
+            return self._project(message, response, tool_name=tool_name)
         except (AdaptOrchAPIError, ParentContractError, TypeError, ValueError):
             return _error(message, -32000, "Remote MCP request failed")
-        return self._project(message, response, tool_name=tool_name)
 
     @staticmethod
     def _discover(message: Mapping[str, Any]) -> dict[str, Any]:
@@ -326,11 +338,20 @@ class RemoteMCPServer:
             tools = result.get("tools", [])
             if not isinstance(tools, list):
                 raise ParentContractError("remote MCP tools are invalid")
-            result["tools"] = [
-                project_remote_tool(item)
-                for item in tools
-                if isinstance(item, Mapping) and item.get("name") in _REMOTE_ACCEPTED_TOOLS
-            ]
+            projected = []
+            for item in tools:
+                if not isinstance(item, Mapping) or item.get("name") not in _REMOTE_ACCEPTED_TOOLS:
+                    continue
+                tool = project_remote_tool(item)
+                if tool["name"] == WORKSPACE_TOOL:
+                    pinned = _load_catalog()[REMOTE_TOOL_NAMES.index(WORKSPACE_TOOL)]
+                    if not set(pinned["inputSchema"]["required"]) <= set(
+                        tool["inputSchema"]["properties"]
+                    ):
+                        continue
+                    tool = deepcopy(pinned)
+                projected.append(tool)
+            result["tools"] = projected
         elif method == "resources/list":
             resources = result.get("resources", [])
             result["resources"] = (

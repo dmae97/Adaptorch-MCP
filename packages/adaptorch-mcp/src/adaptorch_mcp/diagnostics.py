@@ -40,6 +40,7 @@ EXPECTED_CORE_TOOLS: tuple[str, ...] = (
     "adaptorch_capabilities",
     "adaptorch_usage",
     "adaptorch_plan_catalog",
+    "adaptorch_navigate_evidence",
 )
 
 _FULL_ONLY_TOOLS: tuple[str, ...] = (

@@ -31,6 +31,12 @@ from adaptorch_client.responses import (
 )
 from adaptorch_client.routing import ROUTING_TOOL_NAME, TopologyAdvice, routing_arguments
 from adaptorch_client.transport import HTTPTransport, RequestSpec
+from adaptorch_client.workspace import (
+    WORKSPACE_TOOL,
+    WorkspaceGraph,
+    parse_graph,
+    validate_arguments,
+)
 
 _IDEMPOTENCY_KEY_RE = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.IGNORECASE
@@ -202,6 +208,28 @@ class AdaptOrchClient:
         return EvidenceNavigation.from_payload(
             self._transport.request(RequestSpec("POST", "/v1/navigation/evidence", payload=payload))
         )
+
+    def build_workspace_graph(
+        self,
+        question: str,
+        evidence_pack: Sequence[Mapping[str, JSONValue]],
+        *,
+        tenant_id: str,
+        workspace_id: str,
+    ) -> WorkspaceGraph:
+        """Send approved evidence to the hosted MCP endpoint for a read-only graph."""
+        args: JSONMapping = {
+            "question": question,
+            "evidence_pack": [dict(item) for item in evidence_pack],
+            "tenant_id": tenant_id,
+            "workspace_id": workspace_id,
+        }
+        validate_arguments(args)
+        response = self._transport.request(RequestSpec("POST", "/v1/mcp", payload={
+            "jsonrpc": "2.0", "id": "workspace-graph", "method": "tools/call",
+            "params": {"name": WORKSPACE_TOOL, "arguments": args},
+        }))
+        return parse_graph(response, "workspace-graph", args)
 
     def route_topology(self, payload: Mapping[str, JSONValue]) -> TopologyAdvice:
         """Ask the authenticated engine for bounded routing advice. Never starts a run."""

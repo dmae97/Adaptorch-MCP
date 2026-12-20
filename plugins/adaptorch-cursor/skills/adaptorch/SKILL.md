@@ -40,6 +40,7 @@ retrying runs.
 | `adaptorch_capabilities` | List the synthesis modes and options the service accepts right now |
 | `adaptorch_usage` | Show the plan, period, runs used and runs remaining |
 | `adaptorch_plan_catalog` | Show the current plans |
+| `adaptorch_navigate_evidence` | Send only approved evidence with the dashboard tenant and workspace to build a hosted graph. Keep graph.json private as it contains full source text. |
 | `adaptorch_server_metrics` | Show call counts and latency for this MCP server |
 
 The server's actual tool list and schemas are authoritative. Do not promise a tool that

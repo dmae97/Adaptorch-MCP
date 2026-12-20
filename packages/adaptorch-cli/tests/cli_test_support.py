@@ -211,6 +211,12 @@ class AdaptOrchClient:
         )
         return ApiResult({"navigation_version": algorithm_version, "evaluation": {}})
 
+    def build_workspace_graph(self, question, evidence_pack, *, tenant_id, workspace_id):
+        _fail_if_requested()
+        _record("build_workspace_graph", [question, evidence_pack],
+                {"tenant_id": tenant_id, "workspace_id": workspace_id})
+        return ApiResult({"nodes": [{"text": evidence_pack[0]["evidence_text"]}], "edges": []})
+
     def get_run_report(self, run_id, *, format="json", locale=None):
         _fail_if_requested()
         _record("get_run_report", [run_id], {"format": format, "locale": locale})
