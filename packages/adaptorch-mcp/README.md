@@ -47,7 +47,7 @@ OFF failed on `threejs-voxel-world` (GLSL reserved word `patch` shader crash) an
 ## Install
 
 ```bash
-pip install --upgrade "adaptorch-mcp>=0.6.4,<0.7"
+pip install --upgrade "adaptorch-mcp>=0.6.5,<0.7"
 adaptorch-mcp-client --help
 ```
 
@@ -57,7 +57,7 @@ Use `adaptorch-mcp-client` to select this remote client explicitly. The
 One-shot with `uvx`, without an engine checkout:
 
 ```bash
-uvx --from "adaptorch-mcp>=0.6.4,<0.7" adaptorch-mcp-client --help
+uvx --from "adaptorch-mcp>=0.6.5,<0.7" adaptorch-mcp-client --help
 ```
 
 For contributors inside this monorepo:

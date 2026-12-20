@@ -6,7 +6,7 @@
         "--python",
         "3.12",
         "--from",
-        "adaptorch-mcp==0.6.4",
+        "adaptorch-mcp==0.6.5",
         "adaptorch-mcp-client",
         "--transport",
         "stdio"

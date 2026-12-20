@@ -24,6 +24,8 @@ def _json(path: Path) -> dict[str, Any]:
 def test_kimi_grok_and_cursor_reference_the_same_published_remote_client() -> None:
     workspace = tomllib.loads((ROOT / "pyproject.toml").read_text())
     expected_version = workspace["tool"]["adaptorch"]["published-mcp"]
+    # The bundled skills invoke adaptorch_navigate_evidence, available since 0.6.5.
+    assert tuple(map(int, expected_version.split("."))) >= (0, 6, 5)
     kimi = _json(ROOT / "kimi.plugin.json")
     grok = _json(GROK_PLUGIN / ".mcp.json")
     cursor = _json(ROOT / "plugins/adaptorch-cursor/mcp.json")
