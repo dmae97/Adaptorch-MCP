@@ -65,6 +65,7 @@ REMOTE_TOOL_NAMES: Final = (
     "adaptorch_capabilities",
     "adaptorch_usage",
     "adaptorch_plan_catalog",
+    "adaptorch_navigate_evidence",
 )
 _FULL_ONLY_TOOL_NAMES: Final = (
     "adaptorch_get_traces",

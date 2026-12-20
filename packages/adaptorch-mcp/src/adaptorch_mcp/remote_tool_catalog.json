@@ -933,6 +933,40 @@
         "type": "object"
       },
       "name": "adaptorch_plan_catalog"
+    },
+    {
+      "name": "adaptorch_navigate_evidence",
+      "description": "Send a fixed evidence pack to AdaptOrch for a read-only GraphRAG dashboard graph. The tenant must match your key. Only send approved evidence. The result includes every source and makes no semantic support claim.",
+      "annotations": {
+        "title": "Build an evidence graph",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "tenant_id", "workspace_id", "evidence_pack"],
+        "properties": {
+          "question": {"type": "string", "minLength": 1, "maxLength": 8000},
+          "tenant_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$"},
+          "workspace_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$"},
+          "evidence_pack": {
+            "type": "array", "minItems": 1, "maxItems": 64,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["source_id", "chunk", "evidence_text"],
+              "properties": {
+                "source_id": {"type": "string", "minLength": 1, "maxLength": 256},
+                "chunk": {"type": "string", "minLength": 1, "maxLength": 256},
+                "page": {"type": ["integer", "null"], "minimum": 1},
+                "evidence_text": {"type": "string", "minLength": 1, "maxLength": 16000}
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

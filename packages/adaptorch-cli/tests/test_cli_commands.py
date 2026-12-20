@@ -229,3 +229,39 @@ def test_navigate_rejects_a_pack_that_is_not_a_list(run_cli: CliRunner, tmp_path
     result = run_cli(["navigate", "--question", "q", "--evidence-pack", str(pack_path)])
     assert result.returncode == 2
     assert "navigate_evidence" not in result.client_log
+
+
+def test_workspace_graph_only_written_to_new_file(run_cli: CliRunner, tmp_path: Path) -> None:
+    source = tmp_path / "pack.json"
+    target = tmp_path / "graph.json"
+    pack = [{"source_id": "n", "chunk": "a", "evidence_text": "private-fixture"}]
+    source.write_text(json.dumps(pack), encoding="utf-8")
+    args = ["navigate", "--question", "Why?", "--evidence-pack", str(source),
+            "--tenant-id=team", "--workspace-id=default", "--output", str(target)]
+    result = run_cli(args)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(target.read_text(encoding="utf-8"))["nodes"][0]["text"] == "private-fixture"
+    assert "private-fixture" not in result.stdout + result.stderr
+    assert _json_stdout(result.stdout) == {"nodes": 1, "edges": 0}
+    assert json.loads(result.client_log.splitlines()[-1]) == {
+        "method": "build_workspace_graph", "args": ["Why?", pack],
+        "kwargs": {"tenant_id": "team", "workspace_id": "default"},
+    }
+
+
+def test_graph_refuses_alias_partial_scope_and_wrong_version_before_sending(
+    run_cli: CliRunner, tmp_path: Path
+) -> None:
+    source = tmp_path / "pack.json"
+    original = json.dumps([{"source_id": "s", "chunk": "1", "evidence_text": "private-fixture"}])
+    source.write_text(original, encoding="utf-8")
+    base = ["navigate", "--question", "q", "--evidence-pack", str(source)]
+    scope = ["--tenant-id=team", "--workspace-id=default"]
+    output = ["--output", str(tmp_path / "graph.json")]
+    for args in [scope, output, scope + ["--output", str(source)], scope[:1] + output,
+                 scope + output + ["--algorithm", "graph_v4"]]:
+        result = run_cli(base + args)
+        assert result.returncode == 2
+        assert "build_workspace_graph" not in result.client_log
+        assert "navigate_evidence" not in result.client_log
+        assert source.read_text(encoding="utf-8") == original

@@ -25,6 +25,7 @@ from adaptorch_client.responses import (
     RunListResponse,
 )
 from adaptorch_client.routing import TopologyAdvice
+from adaptorch_client.workspace import WorkspaceGraph
 
 __version__ = "0.6.5"
 
@@ -55,5 +56,6 @@ __all__ = [
     "RunReportLocale",
     "TopologyAdvice",
     "VerificationDiagnostic",
+    "WorkspaceGraph",
     "validate_api_url",
 ]

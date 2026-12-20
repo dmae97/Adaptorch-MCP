@@ -57,6 +57,20 @@ Use it when your coding agent says a patch works and you want the receipt before
 Claude Code → AdaptOrch MCP → route topology → run with synthesis → retrieve artifacts
 ```
 
+## Build a GraphRAG dashboard graph
+
+The 0.6.5 clients share one hosted tool. Get the tenant and workspace from
+the [GraphRAG dashboard](https://adaptorch.com/app/graphrag-poc). Send only
+approved, de-identified text. The result includes all submitted source text.
+
+- [CLI](packages/adaptorch-cli/README.md) — `adaptorchctl navigate` with
+  `--tenant-id`, `--workspace-id` and `--output graph.json`.
+- [Python SDK](packages/adaptorch-client/README.md) — `client.build_workspace_graph(...)`.
+- [MCP](packages/adaptorch-mcp/README.md) — `adaptorch_navigate_evidence`.
+
+Open the JSON file in the matching dashboard. A workspace label grants no
+access to stored documents. A link does not establish that an answer is true.
+
 ## Check a pull request without an API key
 
 [Review the GitHub Actions setup](https://adaptorch.com/ai-pr-review/?utm_source=github&utm_medium=docs&utm_campaign=pr_checks#github-review) or read the

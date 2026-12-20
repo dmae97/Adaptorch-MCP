@@ -127,6 +127,7 @@ def test_expected_core_tools_are_canonical() -> None:
         "adaptorch_capabilities",
         "adaptorch_usage",
         "adaptorch_plan_catalog",
+        "adaptorch_navigate_evidence",
     )
     # Doctor duplicates the list so it works without the engine installed; the
     # duplicate must never drift from the exposure policy it reports.

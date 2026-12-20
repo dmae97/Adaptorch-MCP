@@ -176,7 +176,8 @@ def build_parser() -> argparse.ArgumentParser:
     route.add_argument("--file", required=True, help="DAG argument JSON object, or - for stdin")
 
     navigate = commands.add_parser(
-        "navigate", help="Navigate a fixed evidence pack (read-only, no model call)"
+        "navigate", aliases=["navigation"],
+        help="Send approved evidence to hosted navigation (read-only, no model call)"
     )
     navigate.add_argument("--question", required=True)
     navigate.add_argument(
@@ -185,6 +186,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="JSON array of evidence objects, or an object with evidence_pack; - for stdin",
     )
     navigate.add_argument("--algorithm", choices=("graph_v4", "graph_v5"), default="graph_v5")
+    navigate.add_argument("--tenant-id", help="Dashboard tenant matching the API key")
+    navigate.add_argument("--workspace-id", help="Dashboard workspace label")
+    navigate.add_argument(
+        "--output", dest="graph_output", help="New private JSON file including all source text"
+    )
 
     artifact = commands.add_parser("artifact", help="Inspect run artifacts")
     list_artifacts = artifact.add_subparsers(dest="artifact_command", required=True).add_parser(
