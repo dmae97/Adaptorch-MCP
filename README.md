@@ -333,7 +333,7 @@ is separate from a PyPI release; see the [source install and BYOK example](packa
 only on `adaptorch-client` and never installs or imports the private engine.
 
 ```bash
-uvx --python 3.12 --from "adaptorch-mcp>=0.6.4,<0.7" adaptorch-mcp-client --help
+uvx --python 3.12 --from "adaptorch-mcp>=0.6.5,<0.7" adaptorch-mcp-client --help
 ```
 
 ## Why Claude Code and coding-agent teams use AdaptOrch MCP
