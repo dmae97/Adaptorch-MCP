@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import sys
+import tomllib
 from collections.abc import Sequence
+from pathlib import Path
 
 import pytest
 
@@ -240,7 +242,8 @@ def test_server_factory_delegates_to_adaptorch_http_app(monkeypatch: pytest.Monk
 def test_package_exports_public_contract() -> None:
     import adaptorch_mcp
 
-    assert adaptorch_mcp.__version__ == "0.6.4"
+    package = Path(__file__).resolve().parents[1] / "pyproject.toml"
+    assert adaptorch_mcp.__version__ == tomllib.loads(package.read_text())["project"]["version"]
     assert callable(adaptorch_mcp.main)
     assert callable(adaptorch_mcp.collect_diagnostics)
     assert callable(adaptorch_mcp.create_default_mcp_http_app)

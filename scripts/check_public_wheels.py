@@ -17,7 +17,7 @@ The rule is mechanical:
 Usage::
 
     python scripts/check_public_wheels.py --package adaptorch adaptorch-client adaptorch-cli
-    python scripts/check_public_wheels.py --wheel dist/adaptorch-0.2.0-py3-none-any.whl \
+    python scripts/check_public_wheels.py --wheel dist/adaptorch-0.6.5-py3-none-any.whl \
         --distribution adaptorch
 
 Exit ``0`` when every checked wheel passes, ``1`` on any FAIL, ``2`` when a
@@ -33,6 +33,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import tomllib
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -140,6 +141,46 @@ def evaluate(facts: WheelFacts, distribution: str) -> tuple[list[str], list[str]
     return failures, warnings
 
 
+def check_client_versions(root: Path) -> None:
+    """Require one version across the public source set before any package upload."""
+    packages = root / "packages"
+    lock = tomllib.loads((root / "uv.lock").read_text(encoding="utf-8"))
+    locked = {
+        entry["name"]: entry["version"]
+        for entry in lock["package"]
+        if "editable" in entry["source"]
+    }
+    sdk = packages / "adaptorch-client" / "pyproject.toml"
+    version = tomllib.loads(sdk.read_text(encoding="utf-8"))["project"]["version"]
+    pins = [f"adaptorch-client=={version}"]
+    expected = {
+        "adaptorch-client": [],
+        "adaptorch-cli": pins,
+        "adaptorch-mcp": pins,
+        "adaptorch": [*pins, f"adaptorch-cli=={version}"],
+    }
+    for name, dependencies in expected.items():
+        project_file = packages / name / "pyproject.toml"
+        project = tomllib.loads(project_file.read_text(encoding="utf-8"))["project"]
+        if project["name"] != name or project["version"] != version:
+            raise GateError(f"{name} must match adaptorch-client {version}")
+        if sorted(project["dependencies"]) != sorted(dependencies):
+            raise GateError(f"{name} must require {dependencies}")
+        if name == "adaptorch":  # Code-free meta-package outside the uv workspace.
+            continue
+        if locked.get(name) != version:
+            raise GateError(f"uv.lock does not match {name} {version}")
+        source = packages / name / "src" / name.replace("-", "_") / "__init__.py"
+        versions = [
+            node.value.value
+            for node in ast.parse(source.read_bytes()).body
+            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant)
+            and any(isinstance(t, ast.Name) and t.id == "__version__" for t in node.targets)
+        ]
+        if versions != [version]:
+            raise GateError(f"{name}.__version__ must match {version}")
+
+
 def build_wheel(package: str, outdir: Path) -> Path:
     package_dir = REPO_ROOT / "packages" / package
     outdir = outdir / package  # one directory per package: wheel names share prefixes
@@ -183,6 +224,7 @@ def main(argv: list[str] | None = None) -> int:
                 parser.error("--wheel requires --distribution")
             ok = report(args.distribution, args.wheel)
         else:
+            check_client_versions(REPO_ROOT)
             with tempfile.TemporaryDirectory() as tmp:
                 for package in args.package:
                     ok = report(package, build_wheel(package, Path(tmp))) and ok

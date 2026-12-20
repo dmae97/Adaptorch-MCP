@@ -14,6 +14,11 @@ authors = [{ name = "ClassicMate" }]
 [dependency-groups]
 engine = ["adaptorch[api]>=0.1.2,<0.2"]
 
+# Public plugins must keep a resolvable version while the next set is staged.
+# Update only after the new PyPI wheels pass the clean-install smoke test.
+[tool.adaptorch]
+published-mcp = "0.6.4"
+
 [tool.uv.workspace]
 members = [
   "packages/adaptorch-mcp",

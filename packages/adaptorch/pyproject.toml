@@ -11,14 +11,14 @@ build-backend = "setuptools.build_meta"
 # module or a dependency on the core.
 [project]
 name = "adaptorch"
-version = "0.2.0"
+version = "0.6.5"
 description = "AdaptOrch for Python: hosted-API client and adaptorchctl CLI. Receipts for AI-written code."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "LicenseRef-Proprietary"
 license-files = ["LICENSE"]
 authors = [{ name = "ClassicMate" }]
-dependencies = ["adaptorch-client>=0.1,<0.2", "adaptorch-cli>=0.1,<0.2"]
+dependencies = ["adaptorch-client==0.6.5", "adaptorch-cli==0.6.5"]
 keywords = [
   "ai patch verification",
   "ai code review",

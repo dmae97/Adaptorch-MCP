@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "adaptorch-mcp"
-version = "0.6.4"
+version = "0.6.5"
 description = "Remote-only Model Context Protocol (MCP) server for AdaptOrch — DAG task routing, multi-model synthesis, and verifiable execution receipts"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
@@ -39,7 +39,7 @@ classifiers = [
   "Topic :: Software Development :: Quality Assurance",
   "Typing :: Typed",
 ]
-dependencies = ["adaptorch-client>=0.1.8,<0.2"]
+dependencies = ["adaptorch-client==0.6.5"]
 
 [project.optional-dependencies]
 http = ["fastapi>=0.112", "uvicorn[standard]>=0.30"]

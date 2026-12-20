@@ -26,7 +26,10 @@ from adaptorch_client.responses import (
 )
 from adaptorch_client.routing import TopologyAdvice
 
+__version__ = "0.6.5"
+
 __all__ = [
+    "__version__",
     "NAVIGATION_ALGORITHMS",
     "AdaptOrchAPIError",
     "AdaptOrchClient",

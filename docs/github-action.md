@@ -1,64 +1,76 @@
 # AdaptOrch GitHub Action
 
-The action submits a task to the AdaptOrch User API, waits for a terminal run,
-and exposes execution and evidence status as separate outputs. It uses the public
-Python client checked out with the action's Git ref; it does not install or include
-the private engine. Python 3.11 or newer and Bash must be available on the runner.
-The example below targets GitHub-hosted Ubuntu runners.
+Use [AdaptOrch PESCO-LITE PR Guard](https://github.com/marketplace/actions/adaptorch-pesco-lite-pr-guard)
+to review structural changes in a pull request. Start with the read-only workflow
+below. It needs no AdaptOrch account or model credentials. See the
+[setup guide and next steps](https://adaptorch.com/ai-pr-review/?utm_source=github&utm_medium=docs&utm_campaign=pr_checks#github-review).
 
-The dedicated, remote-only Action is listed in the
-[GitHub Marketplace](https://github.com/marketplace/actions/adaptorch-run-and-evidence)
-as preview `v0.1.0`. For a production workflow, pin a reviewed release to its
-full commit SHA. A hosted run still needs to be verified with real credentials.
+## Read-only pull request check
 
-## Minimal workflow
-
-Create `ADAPTORCH_API_KEY` and `MODEL_PROVIDER_API_KEY` in the repository's
-**Settings → Secrets and variables → Actions**. Create an AdaptOrch API key at
-[adaptorch.com/app/api-keys](https://adaptorch.com/app/api-keys). Hosted model-backed
-runs require a provider, model and provider key (BYOK).
+Save this as `.github/workflows/adaptorch.yml` on the default branch, then
+open a pull request. The full history makes the base commit available.
 
 ```yaml
-name: AdaptOrch run
-on: workflow_dispatch
-
+name: AdaptOrch PR Guard
+on:
+  pull_request:
 permissions:
   contents: read
-
 jobs:
-  adaptorch:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: guard
+        uses: dmae97/adaptorch-action@877e349bb33ff952f2b407a1bbd4ae086ded8f5c # v1.2.0
+        with:
+          comment-on-pr: 'false'
+```
+
+Open the job summary to inspect risk, suggested review steps and alerts.
+The action flags possible secret changes and reports edits to source files
+without corresponding test-file changes. It does not run your tests by default.
+Keep normal test jobs in place. Run an optional `check-command` only in an
+environment suitable for executing the checked-out code.
+
+For a sticky PR comment, grant `pull-requests: write` and turn on `comment-on-pr`
+only where the token has permission. Fork PRs may have read-only tokens.
+Use `sarif-file` or `receipt-file` to write a new file locally. Uploading an
+artifact or a code scanning result requires a separate step.
+
+## Optional hosted run
+
+Only for a trusted workflow, store an [AdaptOrch service key](https://adaptorch.com/app/api-keys)
+as `ADAPTORCH_API_KEY` in GitHub Actions secrets. This action no longer accepts
+provider credentials. Hosted submissions can consume quota. Verify your plan
+supports the requested task before submitting it.
+
+```yaml
+name: Hosted AdaptOrch run
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  hosted:
     runs-on: ubuntu-latest
     steps:
       - id: adaptorch
-        uses: dmae97/adaptorch-action@v0.1.0
+        uses: dmae97/adaptorch-action@877e349bb33ff952f2b407a1bbd4ae086ded8f5c # v1.2.0
         with:
           api-key: ${{ secrets.ADAPTORCH_API_KEY }}
-          provider: openai
-          provider-model: gpt-4.1-mini
-          provider-api-key: ${{ secrets.MODEL_PROVIDER_API_KEY }}
           prompt: Give a concise checklist for reviewing a Python release.
           verification: report
-      - name: Inspect execution and verification
-        shell: bash
-        env:
-          RUN_ID: ${{ steps.adaptorch.outputs.run-id }}
-          STATUS: ${{ steps.adaptorch.outputs.status }}
-          VERIFICATION: ${{ steps.adaptorch.outputs.verification-status }}
-        run: |
-          printf 'Run: %s\nExecution: %s\nVerification: %s\n' "$RUN_ID" "$STATUS" "$VERIFICATION"
 ```
-
-Each submission consumes an AdaptOrch run if admitted, and provider charges can
-apply. The generated submission UUID is printed before the request and exposed as
-`idempotency-key` so that an uncertain response can be recovered without blindly
-creating a second run.
 
 ## Supply CI context or a run specification
 
 Pass a workspace-relative UTF-8 file with `context-file` alongside `prompt`, or
 use `run-spec-file` instead of `prompt` for the v1 JSON run specification. Only the
-explicitly provided prompt, context or JSON is sent; the action does not check out
-the repository, collect diffs, or send files automatically. Both file types have a
+explicitly supplied task is sent by these examples. Leave `include-git-diff` disabled
+unless you intend to share a sanitized diff with the hosted service. Both file types have a
 1 MiB limit; the prompt has a 64 KiB limit. Paths must stay inside the workspace.
 
 For example, after a workflow checks out its own repository and creates a curated
@@ -66,12 +78,9 @@ For example, after a workflow checks out its own repository and creates a curate
 
 ```yaml
       - id: adaptorch
-        uses: dmae97/adaptorch-action@v0.1.0
+        uses: dmae97/adaptorch-action@877e349bb33ff952f2b407a1bbd4ae086ded8f5c # v1.2.0
         with:
           api-key: ${{ secrets.ADAPTORCH_API_KEY }}
-          provider: openai
-          provider-model: gpt-4.1-mini
-          provider-api-key: ${{ secrets.MODEL_PROVIDER_API_KEY }}
           prompt: Summarize the supplied validation results and identify unknowns.
           context-file: validation-summary.txt
           report-file: adaptorch-report.json
@@ -82,12 +91,11 @@ It contains the saved run's input and output. The action does not upload it as a
 workflow artifact or print its contents. Download requires a terminal run and a
 server that supports the run report endpoint.
 
-## Inputs
+## Hosted inputs
 
 | Input | Meaning |
 | --- | --- |
-| `api-key` | Required AdaptOrch API key. |
-| `provider`, `provider-model`, `provider-api-key` | Supply all three for BYOK, or omit all three only if the server supports managed credentials. |
+| `api-key` | Selects hosted mode. Without it the action performs a local PR check. |
 | `prompt` | A task description. Choose exactly one of this, `run-spec-file`, or `resume-run-id`. |
 | `run-spec-file` | Workspace-relative JSON task specification with 1–50 `subtasks`. |
 | `context-file` | Workspace-relative UTF-8 context, only with `prompt`. |
@@ -99,7 +107,7 @@ server that supports the run report endpoint.
 | `verification` | `off`, `report` (default), or `required`. |
 | `report-file` | Optional new workspace-relative path for the saved JSON run report. |
 
-## Outputs and failure behavior
+## Hosted outputs and failure behavior
 
 `run-id`, `status`, `result-status`, `evaluation-status`, `verification-status`,
 `idempotency-key`, and, when a report is saved, `report-sha256` are available as
@@ -128,10 +136,5 @@ provide repository secrets to workflows triggered by forked pull requests. Avoid
 `pull_request_target` combined with checkout or execution of untrusted PR code.
 Inputs are sent to the configured AdaptOrch service and may be sent to the chosen
 model provider, so curate context and inspect report files before sharing them.
-The chosen `api-url` receives the AdaptOrch key and, on submission, provider
-credentials; use only a trusted service origin. Pin the action to a reviewed full
-commit SHA when using it in production.
-
-The action does not post pull request comments, change repository files, or grant
-release approval. Its evidence status reflects what the server reports and is not
-an independent correctness proof.
+The chosen `api-url` receives the AdaptOrch key. Use only a trusted service origin.
+A receipt or a reported verification status does not grant release approval.
