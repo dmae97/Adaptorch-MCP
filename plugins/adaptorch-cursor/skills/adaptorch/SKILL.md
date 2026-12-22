@@ -33,20 +33,21 @@ retrying runs.
 | Tool | Use it to |
 |---|---|
 | `adaptorch_run` | Submit a task. Pass `prompt` for a single task, or `payload` with `subtasks` (and optional `dependencies` as `from`/`to` pairs) when the work has parts |
-| `adaptorch_get_run` | Read a run's status and summary by `run_id` |
+| `adaptorch_get_run` | Read a run's status and summary by `run_id`. Set `include_output` to `true` to get the answer |
 | `adaptorch_list_runs` | List recent runs, newest first |
-| `adaptorch_get_artifacts` | Fetch a run's artifacts by `run_id` |
+| `adaptorch_get_artifacts` | List the files a run published, by `run_id`, with their download URLs |
 | `adaptorch_cancel_run` | Request cancellation of a run that is still in flight |
 | `adaptorch_capabilities` | List the synthesis modes and options the service accepts right now |
 | `adaptorch_usage` | Show the plan, period, runs used and runs remaining |
-| `adaptorch_plan_catalog` | Show the current plans |
+| `adaptorch_plan_catalog` | Show the current plans. Take prices only from the result of this call or from https://adaptorch.com/pricing, never from the tool description |
 | `adaptorch_navigate_evidence` | Send only approved evidence with the dashboard tenant and workspace to build a hosted graph. Keep graph.json private as it contains full source text. |
-| `adaptorch_server_metrics` | Show call counts and latency for this MCP server |
+| `adaptorch_server_metrics` | Show call counts and latency on the hosted AdaptOrch server |
 
 The server's actual tool list and schemas are authoritative. Do not promise a tool that
-isn't advertised. The service may also advertise `adaptorch_verify_candidate` and
-`adaptorch_get_verification_report`, which run checks against a candidate patch. Use them
-only when they appear in the tool list.
+isn't advertised. The service may also advertise `adaptorch_verify_candidate`, which runs
+approved checks on an existing commit of a registered repository, and
+`adaptorch_get_verification_report`, which reads the stored report. Use them only when they
+appear in the tool list.
 
 ## Running a task
 
@@ -54,6 +55,8 @@ only when they appear in the tool list.
 - Keep secrets, credentials and private keys out of `prompt`, `context` and `payload`.
 - Check `adaptorch_capabilities` before setting `synthesis_mode` or `output_extractor`
   instead of guessing values.
+- Leave `timeout_seconds` at 120 or less. This client stops waiting after 130 seconds and
+  then reports an error although the run continues.
 - For long work, set `wait_for_terminal` to `false`, then poll `adaptorch_get_run`. Use
   `adaptorch_cancel_run` if the user wants to stop.
 - If a call returns `QUOTA_EXCEEDED`, stop retrying. Show the usage from

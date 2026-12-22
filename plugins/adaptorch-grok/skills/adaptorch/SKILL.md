@@ -24,13 +24,17 @@ schemas actually advertised by the connected server.
 
 ## Workflows
 
-- Use `adaptorch_usage` and `adaptorch_plan_catalog` for plan information, and
-  `adaptorch_list_runs` or `adaptorch_get_run` for existing runs.
+- Use `adaptorch_usage` and `adaptorch_plan_catalog` for plan information. Take prices only
+  from the result of the call or from https://adaptorch.com/pricing, never from the tool
+  description. Use `adaptorch_list_runs` or `adaptorch_get_run` for existing runs.
 - For a requested task, use `adaptorch_run`; for long work submit without waiting and
   poll `adaptorch_get_run` by its returned ID. Do not blindly resubmit after a timeout:
   the original submission may have succeeded. Check existing runs first.
-- Use `adaptorch_get_artifacts` to retrieve available artifacts. Cancel a running task
+- To read a run's answer, call `adaptorch_get_run` with `include_output` set to `true`. Use
+  `adaptorch_get_artifacts` to list the files the run published. Cancel a running task
   with `adaptorch_cancel_run` only when the user requests cancellation.
+- Leave `timeout_seconds` at 120 or less. This client stops waiting after 130 seconds and
+  then reports an error although the run continues.
 - Use any candidate-verification tools only when actually advertised by the server.
 
 Report the returned status, available artifacts, checks and their limits. A completed run,
