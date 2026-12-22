@@ -6,7 +6,9 @@
         "--transport",
         "stdio",
         "--base-url",
-        "${ADAPTORCH_CONTROL_PLANE_BASE_URL}"
+        "${ADAPTORCH_CONTROL_PLANE_BASE_URL}",
+        "--timeout-seconds",
+        "130"
       ],
       "env": {
         "ADAPTORCH_CONTROL_PLANE_TOKEN": "${ADAPTORCH_CONTROL_PLANE_TOKEN}"

@@ -61,7 +61,7 @@ def test_plugin_runs_the_published_remote_client_over_stdio() -> None:
     args = server["args"]
 
     assert server["command"] == "uvx"
-    assert args[-3:] == ["adaptorch-mcp-client", "--transport", "stdio"]
+    assert args[-5:] == ["adaptorch-mcp-client", "--transport", "stdio", "--timeout-seconds", "130"]
     assert not any(arg.startswith("--api-token") for arg in args)
     assert server["env"]["ADAPTORCH_MCP_EXPOSURE_PROFILE"] == "remote"
 

@@ -57,7 +57,7 @@ only when they appear in the tool list.
 - Do not blindly resubmit after a timeout: the original submission may have succeeded.
   Check existing runs first.
 - If a call returns `QUOTA_EXCEEDED`, stop retrying. Show the usage from
-  `adaptorch_usage` and point the user to https://adaptorch.com/pricing.
+  `adaptorch_usage` and point the user to https://adaptorch.com/#pricing.
 
 ## Reporting results
 

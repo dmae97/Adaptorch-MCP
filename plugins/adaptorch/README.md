@@ -32,7 +32,7 @@ Without a key the tools still appear, and each call returns
 ## What it adds
 
 - **MCP server `adaptorch`**: `uvx --python 3.12 --from "adaptorch-mcp>=0.6,<0.7"
-  adaptorch-mcp-client --transport stdio`, in the `remote` exposure profile. It forwards
+  adaptorch-mcp-client --transport stdio --timeout-seconds 130`, in the `remote` exposure profile. It forwards
   calls to adaptorch.com and runs no orchestration locally.
 - **Skill `adaptorch`**: when to submit a run, how to poll and cancel it, how to read the
   plan and usage, and how to report results without overstating them.
@@ -43,4 +43,4 @@ Tools: `adaptorch_run`, `adaptorch_get_run`, `adaptorch_list_runs`,
 
 Submissions can consume plan quota; model tokens can be billed separately by the provider.
 The current chat model is not automatically available to the hosted service. Plans:
-https://adaptorch.com/pricing. The plugin sends approved prompts and context to AdaptOrch.
+https://adaptorch.com/#pricing. The plugin sends approved prompts and context to AdaptOrch.
