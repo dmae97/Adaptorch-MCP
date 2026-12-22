@@ -5,6 +5,8 @@
 [Connect](#connect) · [Tools](#tools) · [What a result means](#what-a-result-means) · [Your data](#where-your-data-goes) · [Benchmarks](docs/benchmarks.md) · [Configuration](docs/configuration.md) · [한국어 CLI 가이드](docs/adaptorchctl-usage.ko.md)
 
 [![PyPI adaptorch-mcp](https://img.shields.io/pypi/v/adaptorch-mcp?style=flat-square&logo=pypi&logoColor=white)](https://pypi.org/project/adaptorch-mcp/)
+[![dmae97/Adaptorch-MCP MCP server on Glama](https://glama.ai/mcp/servers/dmae97/Adaptorch-MCP/badges/score.svg)](https://glama.ai/mcp/servers/dmae97/Adaptorch-MCP)
+[![AdaptOrch MCP connector on Glama](https://glama.ai/mcp/connectors/io.github.dmae97/adaptorch-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.dmae97/adaptorch-mcp)
 
 ![Your coding agent submits a prompt or a set of subtasks. The hosted run plans the order, calls the model you set up and combines the answers. The run record keeps status, output and artifacts, and your agent reads it back by run ID. A finished run is not a passed test.](assets/mcp-run-flow.svg)
 
@@ -228,7 +230,7 @@ Open the JSON file in the matching dashboard. A workspace label grants no access
 - Setup: [Claude Code](https://adaptorch.com/integrations/claude-code/), [Cursor](https://adaptorch.com/integrations/cursor/), [Codex](https://adaptorch.com/integrations/codex/), [all clients and versions](https://adaptorch.com/clients/)
 - Reviewing agent code: [Verify AI-generated code](https://adaptorch.com/verify-ai-generated-code/), [Check a patch](https://adaptorch.com/ai-generated-patch-verification/), [Compare review tools](https://adaptorch.com/compare/ai-pr-review-tools/)
 - For agents: [llms.txt](https://adaptorch.com/llms.txt)
-- Directory listing: [Glama](https://glama.ai/mcp/servers/dmae97/Adaptorch-MCP). Its license grade is F because the packages are proprietary.
+- On Glama: the [local client](https://glama.ai/mcp/servers/dmae97/Adaptorch-MCP) with every tool's input schema, and the [hosted endpoint](https://glama.ai/mcp/connectors/io.github.dmae97/adaptorch-mcp) with its health checks. Its license grade is F because the packages are proprietary.
 - For maintainers: [development](docs/development.md), [service boundary](docs/remote-service-distribution.md), [publishing](docs/publishing.md), [changelog](CHANGELOG.md)
 
 </details>
