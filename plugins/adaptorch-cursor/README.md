@@ -1,4 +1,6 @@
-# AdaptOrch plugin for Grok Build (formerly Cursor)
+# AdaptOrch plugin for the Grok Build desktop app (formerly Cursor)
+
+For the `grok` command in the terminal, use [the other plugin](../adaptorch-grok/README.md).
 
 Run multi-step coding tasks on the hosted [AdaptOrch](https://adaptorch.com) service and get run status, artifacts, usage and replayable evidence receipts back in chat.
 

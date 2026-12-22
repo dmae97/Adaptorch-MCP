@@ -68,9 +68,9 @@ stdio → loopback HTTP → sandbox → saved-report lookup, not hosted HTTPS or
 
 ## Engine algorithm surface (delegated)
 
-The wrapper never reimplements routing or synthesis. The values below are read from the
-installed `adaptorch` engine and are asserted by
-`packages/adaptorch-mcp/tests/test_engine_algorithm_parity.py`.
+The client never reimplements routing or synthesis. The values below belong to the hosted
+`adaptorch` engine. Maintainers with access to the private engine check the client against
+them with `packages/adaptorch-mcp/tests/test_engine_algorithm_parity.py`.
 
 | Surface | Engine truth | Notes |
 | --- | --- | --- |
@@ -100,12 +100,14 @@ Run results carry `request_idempotency_key`, `collection_status`
 or billed tokens**), an optional `recovery` record, `consumer_receipt`, and
 `first_run_receipt`.
 
-A refused or failed call answers with `request_outcome`
-(`unknown`/`not_sent`/`read_only`/`response_received`), `new_run_safe: false`, and a
-`next_action`. `new_run_safe` is never `true`: the wrapper drops any response that
-claims otherwise. A 4xx additionally carries the control plane's own remediation —
-for `401`/`403` that sentence names the headers to send — with configured secrets
-redacted first. Every other status keeps the status code and drops the operator text.
+If the wait runs out or the connection fails, the call answers only
+`Remote MCP request failed`. That does not show whether a run was created. A refusal
+carries the status code of the service. For `401`, `403` and `CONTROL_PLANE_UNAVAILABLE`
+it also carries the service's own text, unchanged. For `400` and `422` it carries a fixed
+remedy. When the service sends `request_outcome`
+(`unknown`/`not_sent`/`read_only`/`response_received`), `new_run_safe: false` or a
+`next_action`, the client passes them on. It drops any refusal that says
+`new_run_safe: true`.
 
 Collection failures degrade rather than discard: a blocked read preserves the
 `run_id` and marks the status so the caller resumes instead of resubmitting.
@@ -151,28 +153,27 @@ not billed amounts.
 
 `adaptorch-mcp-doctor` reports the same surface under `algorithmSurface`:
 `engineExportsOrchestrationValue`, `orchestrationValueParity`
-(`match` / `drift` / `unavailable`), and `driftingFields`. An engine older than the
-surface reads `unavailable` and stays OK; a genuine vocabulary mismatch reads `drift`
-and fails the doctor closed.
+(`match` / `drift` / `unavailable`), and `driftingFields`. The published
+package has no engine to compare with, so it reads `unavailable` and stays OK. With the
+private engine installed next to the client, a vocabulary mismatch reads `drift` and fails
+the doctor closed.
 
 ## BYOK run admission
 
 Provider credentials are process configuration, not part of the public `adaptorch_run` input schema. Set `ADAPTORCH_MCP_PROVIDER` and `ADAPTORCH_MCP_PROVIDER_MODEL` together, plus `ADAPTORCH_MCP_PROVIDER_API_KEY` for credentialed providers. The wrapper forwards them only as `X-Provider`, `X-Provider-Model`, and `X-Provider-Key` headers, and only with calls that need a model, such as `adaptorch_run`.
 
-The key is omitted from tool arguments, request bodies, non-run requests, repr output, and errors. A partial configuration fails before the server starts, and an installed engine without provider-credential support fails closed rather than silently sending an unauthenticated run.
+The key is omitted from tool arguments, request bodies, calls that need no model, repr output, and the client's own errors. A partial configuration fails before the server starts.
 
-Current source also supports `openai_codex` OAuth access tokens in the same key
+The client also supports `openai_codex` OAuth access tokens in the same key
 slot. Set `ADAPTORCH_MCP_PROVIDER_AUTH_TYPE=oauth` and optionally
 `ADAPTORCH_MCP_PROVIDER_ACCOUNT_ID`; these become `X-Provider-Auth-Type` and
-`X-Provider-Account-Id` submission headers, never tool arguments. The local engine
-must support these fields or configuration fails closed. The server must also
-be updated; older servers may ignore unfamiliar headers.
+`X-Provider-Account-Id` headers on the same calls, never tool arguments. The
+service must support them too. Older servers may ignore unfamiliar headers.
 
 For expiring tokens, use a trusted client-side
 `ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND` instead of the static key. It runs once,
 when the server starts. Restart the server to pick up a new token. OAuth
 login/refresh, cookies and refresh tokens stay outside the control plane.
-Request-scoped OAuth is still refused on RQ, exactly like request-scoped API keys.
 
 A control plane that includes the matching core update rejects malformed provider
 headers with HTTP 400 before creating a run or charging quota; earlier deployments
@@ -203,7 +204,7 @@ JSON-RPC `-32602`.
 | `used` / `limit` / `remaining` | Run counter for the period (`limit` may be unlimited) |
 | `usage_percentage` | `used / limit` as a percentage |
 
-The wrapper projects only those fields; counter sources, database rows, and any other
+The wrapper passes on only those fields and, when the service sends them, the trial counters; counter sources, database rows, and any other
 control-plane internals are dropped.
 
 When a run is rejected because the period counter is exhausted, the tool result is an
@@ -214,10 +215,10 @@ error payload rather than a masked internal failure:
   "error": "QUOTA_EXCEEDED",
   "message": "Tenant quota exhausted for the current period",
   "usage": {
-    "limit": 5000,
-    "used": 5000,
+    "limit": 30,
+    "used": 30,
     "remaining": 0,
-    "plan_level": "starter",
+    "plan_level": "free",
     "period": "2026-09",
     "upgrade_url": "/pricing"
   }
@@ -225,7 +226,7 @@ error payload rather than a masked internal failure:
 ```
 
 `plan_level` and `period` name what was spent. `upgrade_url` is present only when the plan has a
-higher tier (the top plan is sold by contact, so it carries none) and is always a same-origin
+higher tier and is always a same-origin
 path. The wrapper accepts nothing else: an absolute URL, a protocol-relative `//host`, a
 backslash, a control character or an over-long value voids the whole projection instead of being
 trimmed, so a hostile link cannot ride in an otherwise valid envelope.
@@ -261,7 +262,7 @@ integer or null. Subject-bound readers reject another run's response. Duplicate
 JSON keys, malformed error flags and non-finite JSON fail closed. Error results do
 not populate the successful run's structured output schema.
 
-In the remote profile, `adaptorch_get_run` advertises a closed MCP `outputSchema` and returns both the legacy JSON text block and an equivalent safe `structuredContent` mapping. When the installed AdaptOrch control plane provides `correctness_wall`, the wrapper projects only bounded verdict, blocker, advisory, evidence-note, recommendation, and claim-boundary fields. A `PASS` verdict is evidence-gate observability only—not a correctness proof, active-selector decision, Full50 GO result, or authorization to apply a candidate.
+In the remote profile, `adaptorch_get_run` advertises a closed MCP `outputSchema` and returns both the legacy JSON text block and an equivalent safe `structuredContent` mapping. When the service provides `correctness_wall`, the wrapper projects only bounded verdict, blocker, advisory, evidence-note, recommendation, and claim-boundary fields. A `PASS` verdict is evidence-gate observability only—not a correctness proof, active-selector decision, Full50 GO result, or authorization to apply a candidate.
 
 ## Consumer run receipt
 
@@ -290,9 +291,9 @@ client still sees status without receiving an unvalidated verdict.
 
 ## Resources and templates
 
-The installed engine exposes four static resources and two run resource templates.
-The default remote facade exposes only server-info and cloud plans; the other
-resources and run templates require the explicit full profile.
+This client passes on three static resources and no resource templates.
+`ADAPTORCH_MCP_EXPOSURE_PROFILE` does not change this. Rows marked `full only`
+describe the separate engine.
 
 | URI | Type | Purpose |
 | --- | --- | --- |
@@ -300,6 +301,7 @@ resources and run templates require the explicit full profile.
 | `adaptorch://connectors` | resource/full only | Available connector names. |
 | `adaptorch://server-info` | resource | Protocol and server metadata. |
 | `adaptorch://plans/cloud` | resource | Hosted cloud plan catalog. |
+| `adaptorch://host-protocol` | resource | Protocol for `adaptorch_host_orchestrate`. |
 | `adaptorch://runs/{run_id}/summary` | template/full only | Run summary resource template. |
 | `adaptorch://runs/{run_id}/artifacts` | template/full only | Run artifacts resource template. |
 

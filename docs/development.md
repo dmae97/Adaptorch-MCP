@@ -20,9 +20,8 @@ release pages for published versions. Upgrade the three packages in one command
 to avoid retaining a previous SDK pin. The private engine and GitHub Action
 follow their own release schedules.
 
-**Source update (2026-09-08, not a publication):** this checkout adds request-scoped
-SDK BYOK, bounded read-only polling, subject-bound responses and typed algorithm
-observations. The local MCP facade uses a one-attempt, redirect-free transport and
+**Included in 0.6.5:** request-scoped SDK BYOK, bounded read-only polling,
+subject-bound responses and typed algorithm observations. The local MCP facade uses a one-attempt, redirect-free transport and
 preserves requested/selected modes without exposing private diagnostics. See the
 [client contract and verification record](2026-09-08-algorithm-client-contract.md).
 

@@ -8,8 +8,8 @@ Since 0.6.0 `adaptorch-mcp` is a remote client. It forwards a fixed list of tool
 | --- | --- | --- |
 | `ADAPTORCH_CONTROL_PLANE_TOKEN` | yes unless `--api-token` is passed | Upstream AdaptOrch bearer token or cloud API key |
 | `ADAPTORCH_CONTROL_PLANE_BASE_URL` | no | Base URL used when `--base-url` is omitted; surrounding whitespace is ignored and non-empty values must be HTTP(S) URLs with a host |
-| `ADAPTORCH_MCP_PROVIDER` | BYOK-only deployments | Provider name sent only while submitting a run; requires `ADAPTORCH_MCP_PROVIDER_MODEL`. `auto` picks the one provider whose key variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `GOOGLE_API_KEY`, `XAI_API_KEY`, `OPENCODE_GO_API_KEY`, `OPENAI_CODEX_API_KEY`, `WORKBUDDY_API_KEY`, `DEEPSEEK_API_KEY`, `COMMANDCODE_API_KEY`) is set in the MCP process environment and fails closed, naming the variables, when none or more than one is |
-| `ADAPTORCH_MCP_PROVIDER_MODEL` | BYOK-only deployments | Provider model sent only while submitting a run; requires `ADAPTORCH_MCP_PROVIDER` |
+| `ADAPTORCH_MCP_PROVIDER` | BYOK-only deployments | Provider name sent only with calls that need a model; requires `ADAPTORCH_MCP_PROVIDER_MODEL`. `auto` picks the one provider whose key variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `GOOGLE_API_KEY`, `XAI_API_KEY`, `OPENCODE_GO_API_KEY`, `OPENAI_CODEX_API_KEY`, `WORKBUDDY_API_KEY`, `DEEPSEEK_API_KEY`, `COMMANDCODE_API_KEY`) is set in the MCP process environment and fails closed when none or more than one is |
+| `ADAPTORCH_MCP_PROVIDER_MODEL` | BYOK-only deployments | Provider model sent only with calls that need a model; requires `ADAPTORCH_MCP_PROVIDER` |
 | `ADAPTORCH_MCP_PROVIDER_API_KEY` | Credentialed BYOK providers | Process-local provider key. Required when `ADAPTORCH_MCP_PROVIDER` names a provider, unless you use the key command. Mutually exclusive with `ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND` |
 | `ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND` | Keys kept in a secret store | Local command (no shell) whose stdout is the provider key. It runs once, when the server starts |
 | `ADAPTORCH_MCP_HTTP_AUTH_TOKEN` | HTTP only | Client-facing bearer token for MCP HTTP |
@@ -52,7 +52,7 @@ export ADAPTORCH_MCP_PROVIDER_MODEL="gpt-4.1-mini"
 ```
 
 The wrapper fails closed when provider/model are incomplete, when `auto` finds no
-provider key or more than one (the message names the variables, never a value). The key is excluded from repr output, MCP schemas, JSON request bodies, status/artifact/usage requests, and error text. It is sent only with calls that need a model, such as `adaptorch_run`, as `X-Provider-Key`; provider and model use `X-Provider` and `X-Provider-Model`. The control plane uses the credential for that request and does not store it, while the local MCP process retains its environment until shutdown.
+provider key or more than one (the message never contains a value). The key is excluded from repr output, MCP schemas, JSON request bodies, status/artifact/usage requests, and the client's own error text. Error text that comes from the service is not searched for it. The key is sent only with calls that need a model, such as `adaptorch_run`, as `X-Provider-Key`; provider and model use `X-Provider` and `X-Provider-Model`. The control plane uses the credential for that request and does not store it, while the local MCP process retains its environment until shutdown.
 
 `ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND` reads the key from your own secret store
 instead of an environment variable. The command is tokenized with `shlex.split`,
@@ -74,8 +74,6 @@ to route requests through Free, Pro, Max or Ultra plan credentials.
 
 The published client does not support a fallback provider. It refuses to start when one is set.
 
-For source parity against an unreleased engine checkout, run `make engine-local ENGINE_PATH=../adaptorch` before `make check`.
-
 ## HTTP Environment
 
 The local HTTP server needs an extra: `pip install "adaptorch-mcp[http]"`. Its limits are fixed:
@@ -85,9 +83,9 @@ has no SSE stream and does not check the `Origin` header.
 | Variable | Purpose |
 | --- | --- |
 | `ADAPTORCH_MCP_TIMEOUT_SECONDS` | Control-plane client timeout for embedded/app-factory usage. The `adaptorch-mcp` command ignores it. Use `--timeout-seconds` there. |
-| `ADAPTORCH_MCP_HTTP_HOST` / `ADAPTORCH_MCP_HTTP_PORT` | Shell/template values for `--http-host` and `--http-port`; CLI flags are authoritative. |
+| `ADAPTORCH_MCP_HTTP_HOST` / `ADAPTORCH_MCP_HTTP_PORT` | Names for your own scripts. The `adaptorch-mcp` command does not read them. Pass the values as `--http-host` and `--http-port`. |
 
-## Engine-delegated optional algorithm controls (latest)
+## Engine-delegated optional algorithm controls
 
 These controls belong to the hosted `adaptorch` engine. `adaptorch-mcp` does not read or
 forward the environment variables below. Of the controls listed here, only
@@ -129,14 +127,7 @@ Important flags:
 - `--http-port <port>`
 - `--http-auth-token <token>`
 
-## Local stdio
-
-```bash
-export ADAPTORCH_CONTROL_PLANE_TOKEN="<your-token>"
-adaptorch-mcp --transport stdio --base-url http://127.0.0.1:8000
-```
-
-## Production stdio
+## stdio
 
 ```bash
 export ADAPTORCH_CONTROL_PLANE_TOKEN="<tenant-api-key>"
@@ -179,7 +170,7 @@ export ADAPTORCH_CONTROL_PLANE_TOKEN="<your-token>"
 adaptorch-mcp-smoke --base-url https://adaptorch.com
 ```
 
-The command starts `adaptorch-mcp --transport stdio`, sends `initialize` and `tools/list`, then verifies the expected core tool subset. When neither `--base-url` nor `ADAPTORCH_CONTROL_PLANE_BASE_URL` is set, smoke targets the hosted service `https://adaptorch.com`, like the wrapper; pass `--base-url http://127.0.0.1:8000` for a local control plane. Add repeatable `--expected-tool <name>` flags when validating a specific hosted/core release.
+The command starts `adaptorch-mcp --transport stdio`, sends `initialize` and `tools/list`, then verifies the expected core tool subset. When neither `--base-url` nor `ADAPTORCH_CONTROL_PLANE_BASE_URL` is set, smoke targets the hosted service `https://adaptorch.com`, like the client. Add repeatable `--expected-tool <name>` flags when validating a specific hosted/core release.
 
 ## Public Plan Catalog
 

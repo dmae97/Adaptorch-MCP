@@ -1,4 +1,6 @@
-# AdaptOrch plugin for Grok Build
+# AdaptOrch plugin for Grok Build in the terminal
+
+For the desktop app (formerly Cursor), use [the other plugin](../adaptorch-cursor/README.md).
 
 This plugin supplies an AdaptOrch skill and configures the published remote MCP client.
 It does not ship the private engine. Install and credential instructions, including the

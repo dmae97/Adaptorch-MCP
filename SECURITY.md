@@ -14,7 +14,7 @@ Security fixes target the latest public release and the `main` branch.
 
 Please report security issues privately by email: `ict03@rfems.com`.
 
-Do not open a public issue for suspected secrets, authentication bypasses, transport vulnerabilities, prompt/artifact disclosure, or control-plane credential exposure. Expect an initial triage response within 3 business days for supported versions.
+Do not open a public issue for suspected secrets, authentication bypasses, transport vulnerabilities, prompt/artifact disclosure, or control-plane credential exposure. We aim to acknowledge credible reports within 3 business days and to triage their severity within 7.
 
 ## Secret Handling
 
@@ -22,12 +22,12 @@ Do not open a public issue for suspected secrets, authentication bypasses, trans
 - Example configs in this repository use placeholders or environment interpolation only.
 - Keep real URLs and tokens in local, uncommitted config files.
 - Production MCP HTTP should use a separate `ADAPTORCH_MCP_HTTP_AUTH_TOKEN` from the upstream AdaptOrch control-plane token.
-- Prefer localhost binding for HTTP transport unless the endpoint is protected by a trusted reverse proxy and TLS.
+- The HTTP transport binds loopback only. To reach it from another machine, put a trusted reverse proxy with TLS in front of it.
 
 ## Transport Notes
 
 - stdio is intended for local MCP clients.
-- HTTP transport requires a bearer token. It does not check the `Origin` header, so put a reverse proxy that does in front of it before a browser can reach it.
+- HTTP transport requires a bearer token for MCP calls and the health check. `/docs`, `/redoc` and `/openapi.json` answer without one and describe only those two routes. The transport does not check the `Origin` header, so put a reverse proxy that does in front of it before a browser can reach it.
 - Request bodies are limited to 1 MiB. No environment variable changes this.
 - Avoid auto-approving run, artifact, and trace readers in shared or production MCP clients unless those payloads are sanitized.
 - The built-in HTTP listener binds loopback only, answers 503 once 128 connections are open, and omits the `server` header.

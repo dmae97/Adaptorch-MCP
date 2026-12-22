@@ -22,6 +22,8 @@ accuracy work is surfaced here as activation/configuration, not duplicated logic
 - Remove README instructions for `adaptorch audit`, which no public package
   includes.
 
+## [adaptorch-client 0.6.5, adaptorch-cli 0.6.5, adaptorch-mcp 0.6.5] — 2026-12-20
+
 - Build a dashboard-compatible evidence graph with the SDK, CLI or MCP. The
   hosted service receives the approved pack. Results include original sources
   and are checked against the request before being returned or written.

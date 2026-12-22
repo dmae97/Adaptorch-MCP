@@ -13,7 +13,7 @@ Your agent submits a prompt or a set of dependent subtasks to the hosted [AdaptO
 [Watch a recorded run, 48 seconds](https://adaptorch.com/demo/#short). It finishes, nothing evaluates the answer, and the record says both.
 
 - **Worth a run:** a task whose later parts need earlier answers, a result that should go through a draft and a review, or work that another session must be able to look up.
-- **Not worth a run:** a small edit or a single question. In [our own measurements](docs/benchmarks.md) a run used 2.6 to 2.9 times the tokens of one direct call.
+- **Not worth a run:** a small edit or a single question. In [our own measurements](docs/benchmarks.md) a run used on average 2.6 to 2.9 times the tokens of one direct call. Single scenes ranged from 2.1 to 3.5 times.
 
 You need an AdaptOrch account. The Free plan covers 30 hosted runs a month and needs no credit card. Your model provider bills its tokens separately. Check the [current plans](https://adaptorch.com/#pricing).
 
@@ -31,7 +31,7 @@ claude mcp add --transport http adaptorch https://adaptorch.com/mcp \
   --header 'Authorization: Bearer ${ADAPTORCH_API_KEY}'
 ```
 
-Keep the single quotes. Claude Code then stores the name of the variable, not the key, and reads the value from the shell that starts it. Put the `export` line in your shell profile, or the key is missing in your next terminal.
+Keep the single quotes. Claude Code then stores the name of the variable, not the key, and reads the value from the shell that starts it. Our website guide shows double quotes. They work too, but they write the key itself into `~/.claude.json`. Put the `export` line in your shell profile, or the key is missing in your next terminal.
 
 This adds the server to the current project. Add `--scope user` to have it in all of them. Your agent can now read usage, plans and existing runs. Try it without spending a run:
 
@@ -55,7 +55,7 @@ The [reference](#reference) names the other providers.
 
 ### Codex, Grok Build and other clients
 
-Follow the guide for [Codex](https://adaptorch.com/integrations/codex/) or [Cursor](https://adaptorch.com/integrations/cursor/), which is now called Grok Build. Both show where your provider, model ID and provider key go. For Gemini CLI, VS Code and Devin Desktop (formerly Windsurf), copy the snippet from [adaptorch.com/mcp-docs](https://adaptorch.com/mcp-docs). To let a run call a model there, add the three `X-Provider` headers shown above.
+Follow the guide for [Codex](https://adaptorch.com/integrations/codex/) or [Cursor](https://adaptorch.com/integrations/cursor/), which is now called Grok Build. Both show where your provider, model ID and provider key go. The guides use their own variable names for these settings, so export the names they show. For Gemini CLI and VS Code, copy the snippet from [adaptorch.com/mcp-docs](https://adaptorch.com/mcp-docs). For Devin Desktop (formerly Windsurf), put the Windsurf snippet into `~/.config/devin/mcp_config.json` and write the key as `${env:ADAPTORCH_API_KEY}`. To let a run call a model there, add the three `X-Provider` headers shown above.
 
 ### Clients that only speak stdio
 
@@ -127,8 +127,8 @@ Hosted runs do not execute your repository's tests by default. Run those in your
 
 ## Where your data goes
 
-- Prompts, subtasks and any context your agent attaches go to AdaptOrch and to the model provider you configured. Send only what you may share.
-- The local client sends your provider key only with calls that need a model, such as `adaptorch_run`. It keeps the key out of tool schemas and request bodies and removes it from error messages. A client that connects directly over HTTP may send the headers you configured with every request.
+- Prompts, subtasks and any context your agent attaches go to AdaptOrch and to the model provider that the run uses. That is the provider you configured. If you configured none, it can be the hosted provider named on the [trust page](https://adaptorch.com/trust). Send only what you may share.
+- The local client sends your provider key only with calls that need a model, such as `adaptorch_run`. It keeps the key out of tool schemas, request bodies and its own error messages. It does not search error text that comes from the service, so check that text before you share it. A client that connects directly over HTTP may send the headers you configured with every request.
 - These packages only send requests to the service. You cannot host the service yourself from this repository.
 - How long run records are kept depends on your plan and workspace settings. The [retention policy](https://adaptorch.com/data-retention) explains this and how deletion works.
 - To remove the server, run `claude mcp remove adaptorch` and revoke the key on the [service key](https://adaptorch.com/app/api-keys) page. Run records stay on the service under that policy.
@@ -158,7 +158,7 @@ The MCP package needs Python 3.11 or 3.12. The other two need 3.11 or newer.
 | `ADAPTORCH_MCP_PROVIDER_API_KEY` | Provider key or OAuth access token. | Required when `ADAPTORCH_MCP_PROVIDER` names a provider, unless you use the key command. Leave it unset with `auto`. |
 | `ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND` | Your own helper that prints the key. | Mutually exclusive with the static key. Runs once, when the server starts. Restart the server to pick up a new key. |
 | `ADAPTORCH_MCP_PROVIDER_AUTH_TYPE` | `api_key` or `oauth`. | OAuth currently supports explicit `openai_codex`. |
-| `ADAPTORCH_MCP_PROVIDER_ACCOUNT_ID` | OAuth account ID. | Validated, hidden from errors, sent only on submission. |
+| `ADAPTORCH_MCP_PROVIDER_ACCOUNT_ID` | OAuth account ID. | Validated, hidden from errors, sent only with calls that need a model. |
 | `ADAPTORCH_MCP_HTTP_AUTH_TOKEN` | Bearer token that clients use for a local HTTP server. | Keep it separate from your service key. |
 | `ADAPTORCH_MCP_TIMEOUT_SECONDS` | Timeout towards the service for an embedded ASGI app. | The `adaptorch-mcp` command ignores it. Use `--timeout-seconds` there. |
 
