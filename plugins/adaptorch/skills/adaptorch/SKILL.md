@@ -15,7 +15,7 @@ tokens can be billed separately by the provider.
 If a tool returns `ADAPTORCH_CONTROL_PLANE_TOKEN is not configured`, no API key is set yet.
 Tell the user:
 
-1. Create an account at https://adaptorch.com/app/signup (the Starter plan is free).
+1. Create an account at https://adaptorch.com/app/signup (the Free plan needs no credit card).
 2. Create a key at https://adaptorch.com/app/api-keys. It starts with `ado_`.
 3. In Claude Code, run `/plugin configure adaptorch@adaptorch` and enter the key in the
    configuration dialog, then run `/reload-plugins`.

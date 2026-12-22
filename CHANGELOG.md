@@ -6,6 +6,15 @@ accuracy work is surfaced here as activation/configuration, not duplicated logic
 
 ## Unreleased
 
+- Rewrite the README around connecting, the tool list and what a result means.
+  Benchmarks, transports, run controls and development notes moved to `docs/`
+  without text changes.
+- Stop repeating plan prices, run limits and trial days in the docs, plugins and
+  the offline tool catalog. They had drifted from the live plan catalog. The
+  docs now point to `https://adaptorch.com/v1/plans`.
+- Remove README instructions for `adaptorch audit`, which no public package
+  includes.
+
 - Build a dashboard-compatible evidence graph with the SDK, CLI or MCP. The
   hosted service receives the approved pack. Results include original sources
   and are checked against the request before being returned or written.

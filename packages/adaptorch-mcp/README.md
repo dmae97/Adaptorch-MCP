@@ -42,7 +42,7 @@ Per-problem sign tests (90 problems): ON vs OFF **35–4** (`p = 3.35e-07`); ON 
 | Zero-error renders | **7 / 9** | **9 / 9** |
 | Output tokens / wall time | 135,557 tok / 4,823 s | 359,102 tok (2.65x) / 13,409 s (2.78x) |
 
-OFF failed on `threejs-voxel-world` (GLSL reserved word `patch` shader crash) and `threejs-rubik-cstech` (`THREE is not defined` build script instead of HTML); AdaptOrch ON rendered **9/9 scenes with 0 browser errors** (headless Chrome + SwiftShader software WebGL, 1 run per prompt; not a blind quality evaluation). Side-by-side OFF vs ON screenshots and full 9-scene table in the [repository README](https://github.com/dmae97/Adaptorch-MCP#2-threejs-webgl-scenes--off-1-direct-call-vs-adaptorch-on) and live at [adaptorch.com/#proof](https://adaptorch.com/#proof).
+OFF failed on `threejs-voxel-world` (GLSL reserved word `patch` shader crash) and `threejs-rubik-cstech` (`THREE is not defined` build script instead of HTML); AdaptOrch ON rendered **9/9 scenes with 0 browser errors** (headless Chrome + SwiftShader software WebGL, 1 run per prompt; not a blind quality evaluation). Side-by-side OFF vs ON screenshots and full 9-scene table in the [benchmark notes](https://github.com/dmae97/Adaptorch-MCP/blob/main/docs/benchmarks.md#2-threejs-webgl-scenes--off-1-direct-call-vs-adaptorch-on) and live at [adaptorch.com/#proof](https://adaptorch.com/#proof).
 
 ## Install
 
@@ -195,7 +195,7 @@ and MCP `prefer_ensemble_singleton`.
 | `adaptorch_server_metrics` | Read redacted MCP server metrics. |
 | `adaptorch_capabilities` | Read synthesis modes, topologies, extractors, verifier/VERA vocabularies, connectors, server features, and plan catalog. |
 | `adaptorch_usage` | Read the calling tenant's usage window (plan level, period, used, limit, remaining, percentage). |
-| `adaptorch_plan_catalog` | Read hosted plan catalog (Plus `$29`/mo, Pro `$59`/mo, Team `$149`/mo; 3-day free trial, annual discount). |
+| `adaptorch_plan_catalog` | Read the hosted plan catalog: price, monthly run limit, seats and trial days per plan. |
 
 `adaptorch_get_traces` and `adaptorch_route_topology` are available only when `ADAPTORCH_MCP_EXPOSURE_PROFILE=full`. In the default profile, run diagnostics and telemetry are redacted, run-resource templates are hidden, completions are disabled, and server events are not broadcast to SSE subscribers.
 
