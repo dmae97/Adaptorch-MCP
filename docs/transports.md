@@ -1,15 +1,16 @@
 # Transports
 
-Moved from the README on 22 December 2026. The text is unchanged apart from this heading.
-
 ## stdio MCP
 
 Use stdio for local clients such as Claude Code or desktop MCP hosts.
 
 ```bash
 export ADAPTORCH_CONTROL_PLANE_TOKEN="<your-token>"
-adaptorch-mcp --transport stdio --base-url https://adaptorch.com
+adaptorch-mcp --transport stdio --base-url https://adaptorch.com --timeout-seconds 130
 ```
+
+`adaptorch_run` waits up to 120 seconds for a result. Without `--timeout-seconds` the
+client stops waiting after 10 seconds, although the run may still be in progress.
 
 Without the token, stdio still starts so registries can inspect it: `initialize`,
 `ping` and `tools/list` come from a pinned catalog shipped in the package, and every
@@ -25,24 +26,26 @@ nothing of its own:
 
 ```bash
 claude mcp add adaptorch -- ssh -T build-host /opt/adaptorch/bin/adaptorch-mcp \
-  --transport stdio --base-url https://adaptorch.com
+  --transport stdio --base-url https://adaptorch.com --timeout-seconds 130
 ```
 
 - `-T` disables the pseudo-terminal, so no CR/LF translation or echo reaches the
   JSON-RPC stream. A login banner or an `echo` in a remote rc file corrupts it.
 - SSH does not forward `ADAPTORCH_CONTROL_PLANE_TOKEN` by default. Set it on the
   remote host, or allow it explicitly with `SendEnv`/`AcceptEnv`.
-- Check the path before configuring a client:
-  `adaptorch-mcp-smoke --command "ssh -T build-host /opt/adaptorch/bin/adaptorch-mcp"`.
+- Check the path before configuring a client. The smoke command insists on a key in your
+  local shell, although SSH does not forward it. A placeholder is enough:
+  `adaptorch-mcp-smoke --api-token placeholder --command "ssh -T build-host /opt/adaptorch/bin/adaptorch-mcp"`.
   The smoke reports non-JSON stdout as such and no longer stalls when the SSH
   session keeps stdout open after the answers arrive.
 - When the session drops, the server sees EOF on stdin and exits; a run it already
-  submitted keeps going on the control plane. Read it again with `resume_run_id`
+  submitted keeps going on the control plane. Read it again with `adaptorch_get_run`
   or `adaptorchctl run wait`, never by submitting again.
 
 ## HTTP MCP
 
-Use HTTP for local gateways, reverse proxies, or remote MCP clients.
+Use HTTP for local gateways, reverse proxies, or remote MCP clients. It needs an
+extra: `pip install "adaptorch-mcp[http]"`.
 
 ```bash
 export ADAPTORCH_CONTROL_PLANE_TOKEN="<upstream-adaptorch-token>"
@@ -71,17 +74,17 @@ with urlopen(request) as response:
 PY
 ```
 
-The listener binds loopback only and caps concurrent connections at
-`ADAPTORCH_MCP_MAX_SSE_SUBSCRIBERS` (engine default 64) plus 64 for ordinary
-requests; beyond that it answers 503 instead of queueing unbounded work. Shutdown
-waits at most 10 seconds for open streams, and responses carry no `server` header.
+The listener binds loopback only. Once 128 connections are open it answers 503
+instead of queueing unbounded work. No environment variable changes this limit. It
+accepts request bodies up to 1 MiB and does not check the `Origin` header. Shutdown
+waits at most 10 seconds for open requests, and responses carry no `server` header.
 
 ## Network and transport notes
 
 | Path | Transport | Behaviour |
 | --- | --- | --- |
 | SDK / `adaptorchctl` → control plane | HTTPS (TCP) | `GET`/`HEAD` reuse an idle keep-alive connection for up to 4 s while its socket shows no EOF. `POST`/`PUT` always open a fresh connection and are sent once. A read whose reused connection the peer had already closed is written once more on a new connection; a timeout is never re-sent. |
-| Local MCP connector → control plane | HTTPS (TCP) | The same keep-alive handlers, so the engine's run polling no longer pays a TCP and TLS handshake per status read. |
+| Local MCP connector → control plane | HTTPS (TCP) | Every call is one `POST` on a fresh connection and is sent once. The service waits for the run. |
 | MCP client ↔ local wrapper | stdio, or stdio over SSH | Newline JSON-RPC; see [stdio over SSH](#stdio-over-ssh). |
 | MCP client ↔ local wrapper | HTTP on loopback (TCP) | Bearer token, bounded concurrency, 10 s graceful shutdown. |
 

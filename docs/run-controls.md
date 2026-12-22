@@ -1,11 +1,9 @@
 # Engine-delegated optional algorithm controls
 
-Moved from the README on 22 December 2026. The text is unchanged apart from this heading.
-
-
-AdaptOrch MCP forwards optional algorithm controls to the hosted `adaptorch`
-engine. The public client does not implement these algorithms. Treat these as
-benchmark/eval or operator controls, not quickstart defaults.
+These controls belong to the hosted `adaptorch` engine. The public client does not
+implement or forward them. From this client you can set only `synthesis_mode`,
+`output_extractor` and `prefer_ensemble_singleton`, as arguments of `adaptorch_run`.
+Setting an `ADAPTORCH_*` variable from this table on your own machine changes nothing.
 
 | Control | Scope | Verified behavior |
 | --- | --- | --- |

@@ -1,7 +1,5 @@
 # Development
 
-Moved from the README on 22 December 2026. The text is unchanged apart from headings.
-
 ## Versions in this checkout
 
 The SDK (`adaptorch-client`), terminal client (`adaptorch-cli`) and MCP adapter
@@ -32,22 +30,24 @@ preserves requested/selected modes without exposing private diagnostics. See the
 
 | Path | Package | Purpose |
 | --- | --- | --- |
-| `packages/adaptorch-mcp` | `adaptorch-mcp` | Python CLI wrapper around `adaptorch.mcp_server` |
+| `packages/adaptorch-mcp` | `adaptorch-mcp` | Remote MCP client, stdio or local HTTP |
+| `packages/adaptorch-client` | `adaptorch-client` | Python SDK |
+| `packages/adaptorch-cli` | `adaptorch-cli` | The `adaptorchctl` command |
+| `packages/adaptorch` | `adaptorch` | Meta-package that installs the SDK and the CLI |
 
-The wrapper intentionally delegates runtime behavior to `adaptorch.mcp_server`. That keeps MCP tools, resources, prompts, safety checks, and transports aligned with the latest AdaptOrch core release.
+Since 0.6.0 `adaptorch-mcp` is a remote client. It forwards a fixed list of tools to the hosted service and does not load the engine.
 
 ## Local development
 
 ```bash
-git clone git@github.com:dmae97/Adaptorch-MCP.git
-git clone git@github.com:dmae97/adaptorch.git  # alongside Adaptorch-MCP
+git clone https://github.com/dmae97/Adaptorch-MCP.git
 cd Adaptorch-MCP
 uv sync --all-packages --extra dev
 uv run adaptorch-mcp --help
 ```
 
-`uv.lock` pins the engine to the published `adaptorch` git revision. To validate the
-wrapper against a local engine checkout (algorithm-parity and MCP BYOK runs), install it over the pin:
+Maintainers with access to the private engine can check the client against it. To validate the
+client against a local engine checkout (algorithm-parity and MCP BYOK runs), install it over the pin:
 
 ```bash
 make engine-local ENGINE_PATH=../adaptorch
@@ -59,8 +59,7 @@ synthesis modes, deprecated aliases, topologies, or output extractors drift from
 
 ## Branding assets
 
-- GitHub hero: `assets/readme-hero.png`
-- GitHub flow diagram: `assets/mcp-flow.png`
+- README diagram: `assets/mcp-run-flow.svg`
 - GPT-image-2.0 raster prompt brief: `docs/brand/gpt-image-2-brief.md`
 
 ## Public release checklist

@@ -1,7 +1,6 @@
 # Measured benchmarks
 
-Moved from the README on 22 December 2026. The text is unchanged apart from image paths and the removed price list.
-
+These are internal evaluations. They do not measure hosted review accuracy or paid plan performance.
 
 ## 1. GPT LUNA (`gpt-6-luna`) — Math accuracy vs 3x majority vote
 
@@ -118,27 +117,6 @@ Same prompt, same model (`Claude Opus 5.5` max effort), one run each. Across 9 i
 
 > Scope (2026-11-24): Local AdaptOrch engine (`run_task`, 3-node `draft -> review -> final`, `sequential` + `robust`, 0 reroutes, 9/9 `OK`); headless Chrome + SwiftShader software WebGL (screenshots at 45 s on [adaptorch.com/#proof](https://adaptorch.com/#proof), 15 s/60 s checks in source records), 1 run per prompt. Not a blind quality evaluation and not an official leaderboard result.
 
-## 3. Synthetic paired ledger regression (directional, failed gates)
+## 3. A run that did not pass its own gates
 
-<p align="center">
-  <a href="https://adaptorch.com"><img src="../assets/benchmark-paired-banner.svg" alt="AdaptOrch measured paired run — baseline 86.7% vs verified 100.0% on 30 shared ledger tasks, +13.3pp, 95% CI [+3.3, +26.7]" width="100%"></a>
-</p>
-
-Both arms see the **same 30 units, same seeds, same session** (gemma-4-31b on
-Cerebras), so the paired delta cancels run-to-run drift:
-
-| Arm | Accuracy |
-| --- | --- |
-| Baseline (robust, no verifier gate) | 86.7% |
-| **With AdaptOrch verifier gate** | **100.0%** |
-
-Paired delta **+13.3pp**, 95% CI **[+3.3, +26.7]** on this ledger family.
-The aggregate verdict and predefined family gate **did not pass**. The public
-[evidence JSON](https://adaptorch.com/data/adaptorch-benchmarks.json) records
-`significant=false`, `aggregate_significant=false`, `gate_passed=false`, and
-`official_claim_allowed=false`. Treat this as directional, not proven.
-
-> Scope: internal reproducible regression evidence on a synthetic ledger
-> suite (evidence experiment `paired_confirmatory_ledger`, full run IDs and
-> reproduce commands shipped with the core repository). Not an official
-> third-party benchmark.
+We also ran a synthetic ledger suite of 30 units with and without a verifier gate. The predefined gates **did not pass**, so we draw no conclusion from it and quote no score here. The public [evidence JSON](https://adaptorch.com/data/adaptorch-benchmarks.json) records `significant=false`, `aggregate_significant=false`, `gate_passed=false` and `official_claim_allowed=false`.

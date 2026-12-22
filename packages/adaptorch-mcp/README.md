@@ -16,9 +16,11 @@ the original result survives.
 
 Installable **remote-only** Model Context Protocol (MCP) server and Python client for [AdaptOrch](https://adaptorch.com) — bringing DAG topology routing, multi-model synthesis, `run-output.v1` / `run-generation.v1` generation-limit observations, and verifiable execution receipts to Claude Code, Cursor, Codex, Gemini CLI, Windsurf, Kimi Code, and Grok.
 
-The package forwards a restricted MCP surface to the hosted control plane over authenticated JSON-RPC. It does not install or execute the private AdaptOrch engine. Routing, synthesis, policy and execution remain on the server. The public `remote` exposure profile keeps local topology and trace oracles out of the MCP surface.
+The package forwards a restricted MCP surface to the hosted control plane over authenticated JSON-RPC. It does not install or execute the private AdaptOrch engine. Routing, synthesis, policy and execution remain on the server. The tool list is fixed in the client.
 
 ## Benchmarks (measured)
+
+These are internal evaluations and do not measure hosted review accuracy or paid plan performance.
 
 Interactive Three.js OFF vs ON drag-wipe comparator and live benchmark data: **[adaptorch.com/#proof](https://adaptorch.com/#proof)** · **[adaptorch.com/#onoff-bench](https://adaptorch.com/#onoff-bench)**.
 
@@ -73,8 +75,10 @@ Use stdio for Claude Code, Claude Desktop, and other local MCP hosts. The upstre
 
 ```bash
 export ADAPTORCH_CONTROL_PLANE_TOKEN="<ado_live_your-key>"
-adaptorch-mcp-client --transport stdio --base-url https://adaptorch.com
+adaptorch-mcp-client --transport stdio --base-url https://adaptorch.com --timeout-seconds 130
 ```
+
+`adaptorch_run` waits up to 120 seconds for a result. Without `--timeout-seconds` the client stops waiting after 10 seconds, although the run may still be in progress.
 
 For a BYOK-only control plane, configure the provider credential in the MCP process environment:
 
@@ -90,7 +94,7 @@ Runs submitted through this wrapper are stamped `metadata.connector_source="mcp"
 
 ## Run HTTP MCP
 
-Use HTTP for local gateways, reverse proxies, or remote MCP clients. Keep the client-facing MCP token separate from the upstream AdaptOrch token.
+Use HTTP for local gateways, reverse proxies, or remote MCP clients. It needs an extra: `pip install "adaptorch-mcp[http]>=0.6.5,<0.7"`. Keep the client-facing MCP token separate from the upstream AdaptOrch token.
 
 ```bash
 export ADAPTORCH_CONTROL_PLANE_TOKEN="<upstream-adaptorch-token>"
@@ -122,11 +126,11 @@ PY
 
 The built-in HTTP listener is loopback-only. Put an authenticated TLS reverse proxy in front of it for remote clients.
 
-The listener caps concurrent connections at `ADAPTORCH_MCP_MAX_SSE_SUBSCRIBERS` (engine default 64) plus 64, answering 503 beyond that, waits at most 10 seconds for open streams on shutdown, and sends no `server` header.
+The listener accepts request bodies up to 1 MiB, answers 503 once 128 connections are open, waits at most 10 seconds for open requests on shutdown, and sends no `server` header. It does not check the `Origin` header.
 
 ## Connections to the control plane
 
-The connector keeps HTTP/1.1 connections alive through `adaptorch_client.keepalive`, a declared dependency (`adaptorch-client==0.6.5` in this checkout). Status, artifact and usage reads reuse one idle connection for up to 4 seconds, so `adaptorch_run` polling no longer repeats the TCP and TLS handshake on every read. Run submission and cancellation always open a fresh connection and are sent once. A read whose idle connection the server had already closed is written once more on a new connection; timeouts are never re-sent. Redirects and ambient proxies remain disabled, and TLS requires certificate verification and TLS 1.2 or newer.
+In 0.6.5 every tool call is one `POST` to the service on a fresh connection and is sent once. Timeouts are never re-sent. Redirects and ambient proxies remain disabled, and TLS requires certificate verification and TLS 1.2 or newer.
 
 ## stdio over SSH
 
@@ -157,30 +161,21 @@ For `adaptorch-mcp`, the public wrapper resolves the control-plane URL in this o
 | `ADAPTORCH_CONTROL_PLANE_BASE_URL` | Base URL used when `--base-url` is omitted. | Trimmed and validated as HTTP(S); do not embed credentials. |
 | `ADAPTORCH_MCP_PROVIDER` | BYOK provider name, or `auto`. | Set with `ADAPTORCH_MCP_PROVIDER_MODEL`; run submission only. `auto` uses the one provider whose own key variable is set (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `GOOGLE_API_KEY`, `XAI_API_KEY`, `OPENCODE_GO_API_KEY`, `OPENAI_CODEX_API_KEY`, `WORKBUDDY_API_KEY`, `DEEPSEEK_API_KEY`, `COMMANDCODE_API_KEY`) and fails closed otherwise. |
 | `ADAPTORCH_MCP_PROVIDER_MODEL` | BYOK provider model. | Set with `ADAPTORCH_MCP_PROVIDER`; run submission only. |
-| `ADAPTORCH_MCP_PROVIDER_API_KEY` | BYOK provider key. | Process-local and secret-safe; optional only for keyless providers. Mutually exclusive with `ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND`. |
-| `ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND` | Rotating BYOK credential. | Caller-owned command (no shell) printing only the access token; resolved once per submission, never for polling or redaction. |
+| `ADAPTORCH_MCP_PROVIDER_API_KEY` | BYOK provider key. | Process-local and secret-safe. Required when `ADAPTORCH_MCP_PROVIDER` names a provider, unless you use the key command. Mutually exclusive with `ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND`. |
+| `ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND` | Key from your own secret store. | Caller-owned command (no shell) printing only the key. Runs once, when the server starts. Restart the server to pick up a new key. |
 | `ADAPTORCH_MCP_PROVIDER_AUTH_TYPE` | `api_key` or `oauth`. | OAuth currently supports explicit `openai_codex`. Both server and local engine need matching source support. |
 | `ADAPTORCH_MCP_PROVIDER_ACCOUNT_ID` | Request-scoped OAuth account selection. | Forwarded as `X-Provider-Account-Id`, omitted from repr/errors; does not reuse the host account. |
 | `ADAPTORCH_MCP_HTTP_AUTH_TOKEN` | Client-facing bearer token for HTTP/SSE MCP. | Required for HTTP and must differ from the upstream token. |
-| `ADAPTORCH_MCP_EXPOSURE_PROFILE` | MCP exposure policy. | `remote` (default) hides local route/trace oracles; `full` explicitly restores the parent surface. |
+| `ADAPTORCH_MCP_EXPOSURE_PROFILE` | MCP exposure policy. | `remote` (default) or `full`. Both list the same tools in this client. |
 | `ADAPTORCH_MCP_ALLOW_INSECURE_CONTROL_PLANE` | Development-only remote HTTP opt-in. | Truthy values allow plaintext non-loopback control-plane URLs; never enable in production. |
-| `ADAPTORCH_MCP_ALLOWED_ORIGINS` | Comma-separated HTTP origin allowlist. | Use with browser or remote HTTP clients. |
-| `ADAPTORCH_MCP_MAX_PAYLOAD_SIZE_BYTES` | Maximum accepted HTTP request body size. | Keep bounded for public deployments. |
-| `ADAPTORCH_MCP_REQUEST_TIMEOUT_SECONDS` | HTTP request timeout budget. | Applies to HTTP server request handling. |
-| `ADAPTORCH_MCP_MAX_SSE_SUBSCRIBERS` | Maximum concurrent SSE subscribers. | Defaults are provided by `adaptorch.mcp_server`. |
-| `ADAPTORCH_MCP_TIMEOUT_SECONDS` | Control-plane client timeout for app-factory usage. | Useful when embedding the ASGI app. |
+| `ADAPTORCH_MCP_TIMEOUT_SECONDS` | Control-plane client timeout for app-factory usage. | The `adaptorch-mcp` command ignores it. Use `--timeout-seconds` there. |
 | `ADAPTORCH_MCP_HTTP_HOST` / `ADAPTORCH_MCP_HTTP_PORT` | Shell/template values for `--http-host` and `--http-port`. | CLI flags are authoritative. |
-| `ADAPTORCH_REPRODUCIBLE` | Benchmark/eval reproducibility beta. | Benchmark/eval scope only; not general runtime determinism. |
-| `ADAPTORCH_ROUTER_ACCURACY_GATE` | Online-router learned-model gate. | `point` default or `wilson`; advanced/operator use. |
-| `ADAPTORCH_PAPER_SEMANTIC_WEIGHT` | Paper-mode lexical/semantic blend. | Default `0.35`; nonzero values use Python scoring over the native fast path. |
 
-## Engine-delegated optional controls
+## Engine controls
 
-The wrapper forwards these controls to the installed `adaptorch` engine; it does
-not implement routing, synthesis, or benchmark algorithms itself. See the root
-configuration guide for non-env controls such as `manifest_canonical_sha256`,
-`pass_rate_credit`, `quality_signal`, `prefer_multi_model_ensemble_singleton`,
-and MCP `prefer_ensemble_singleton`.
+Routing, synthesis and benchmark controls belong to the hosted engine. This client does
+not read or forward their environment variables. As arguments of `adaptorch_run` you can
+set `synthesis_mode`, `output_extractor` and `prefer_ensemble_singleton`.
 
 ## Tool surface
 
@@ -191,13 +186,14 @@ and MCP `prefer_ensemble_singleton`.
 | `adaptorch_get_artifacts` | Read artifact metadata for a run. |
 | `adaptorch_list_runs` | List recent runs. |
 | `adaptorch_cancel_run` | Request run cancellation (write/destructive; keep manually approved). |
-| `adaptorch_recheck_claim` | Opt-in BYOK claim recheck against supplied quotes when advertised by the authenticated control plane. |
-| `adaptorch_server_metrics` | Read redacted MCP server metrics. |
+| `adaptorch_route_topology` | Get hosted advice on the order of subtasks. No model call and no quota. |
+| `adaptorch_navigate_evidence` | Turn source texts you send into a graph file for the AdaptOrch dashboard. |
+| `adaptorch_server_metrics` | Read redacted metrics of the hosted MCP server. |
 | `adaptorch_capabilities` | Read synthesis modes, topologies, extractors, verifier/VERA vocabularies, connectors, server features, and plan catalog. |
 | `adaptorch_usage` | Read the calling tenant's usage window (plan level, period, used, limit, remaining, percentage). |
 | `adaptorch_plan_catalog` | Read the hosted plan catalog: price, monthly run limit, seats and trial days per plan. |
 
-`adaptorch_get_traces` and `adaptorch_route_topology` are available only when `ADAPTORCH_MCP_EXPOSURE_PROFILE=full`. In the default profile, run diagnostics and telemetry are redacted, run-resource templates are hidden, completions are disabled, and server events are not broadcast to SSE subscribers.
+`adaptorch_get_traces` is not available through this client, whatever `ADAPTORCH_MCP_EXPOSURE_PROFILE` says. Run diagnostics and telemetry are redacted, run-resource templates are hidden, completions are disabled, and server events are not broadcast to SSE subscribers.
 
 For modern MCP clients, `adaptorch_get_run` advertises a closed `outputSchema` and returns `structuredContent` reconstructed from the wrapper's own allowlist projection. Its optional `correctness_wall` is bounded advisory observability from the installed parent AdaptOrch engine. Even a `PASS` verdict is not a correctness proof, active-selector decision, or authorization to apply a candidate; inspect its `claim_boundary` and `recommended_action`.
 

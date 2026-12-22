@@ -1,12 +1,5 @@
 # MCP Tool Surface
 
-`adaptorch_recheck_claim` is available when advertised by the authenticated control plane.
-Pass `{"claim":"Records are kept three years.","quotes":["Keep records for three years."]}`.
-Configure BYOK as for `adaptorch_run`; never pass a provider key in tool arguments.
-Each admitted attempt uses one monthly unit, even if the provider fails or returns no valid
-verdict. No platform-key fallback or automatic retry. The verdict covers only the supplied
-quotes. `elapsed_ms` is the checker duration; unavailable token counts are `null`.
-
 `adaptorch_get_run` accepts optional `include_output: true` (default `false`) to return
 the saved `run-output.v1` payload (`answer`, per-subtask `subtasks[]` with `truncated`,
 `display_truncated`, and `returned_bytes`, bounded `generation` observations using
@@ -39,12 +32,12 @@ engine/maintainer surface, not tools enabled by the public thin client.
 | `adaptorch_list_runs` | read | List recent control-plane runs. |
 | `adaptorch_get_traces` | read/full only | Fetch execution traces for a run. |
 | `adaptorch_cancel_run` | write/destructive | Request cancellation for an in-flight run. Keep manually approved. |
-| `adaptorch_route_topology` | read | Hosted topology advice for a DAG (including `bottleneck_coupling` and optional `budget_preflight`), without a provider call, a run or quota. The `full` profile routes locally instead. |
+| `adaptorch_route_topology` | read | Hosted topology advice for a DAG (including `bottleneck_coupling` and optional `budget_preflight`), without a provider call, a run or quota. |
 | `adaptorch_host_orchestrate` | read/opt-in | Zero-BYOK host-LLM self-orchestration (`plan` and `synthesize`) when advertised by the authenticated control plane, paired with resource `adaptorch://host-protocol`. |
-| `adaptorch_server_metrics` | read/local | Read redacted MCP server metrics. |
-| `adaptorch_capabilities` | read/local | Read synthesis modes, topologies, extractors, verifier/VERA vocabularies, connectors, host-orchestration capabilities, server features, and plan catalog. |
+| `adaptorch_server_metrics` | read | Read redacted metrics of the hosted MCP server. |
+| `adaptorch_capabilities` | read | Read synthesis modes, topologies, extractors, verifier/VERA vocabularies, connectors, host-orchestration capabilities, server features, and plan catalog. |
 | `adaptorch_usage` | read | Read the calling tenant's usage window: plan level, period, used, limit, remaining, percentage, and optional trial counters. |
-| `adaptorch_plan_catalog` | read/local | Read the hosted plan catalog: price, monthly run limit, seats and trial days per plan. |
+| `adaptorch_plan_catalog` | read | Read the hosted plan catalog: price, monthly run limit, seats and trial days per plan. |
 
 ## Optional existing-candidate verification
 
@@ -94,15 +87,11 @@ installed `adaptorch` engine and are asserted by
 | Verification decisions | `SHIP`, `REJECT`, `ABSTAIN`, `ESCALATE`, `INCONCLUSIVE_ENVIRONMENT` | `VerificationDecision` values. `SHIP` is not a release authorization. |
 | Evidence causality | `CandidateCaused`, `EnvironmentCaused`, `Ambiguous`, `NotApplicable` | `EvidenceCausality` values. |
 
-## Duplicate-run protection and resume
+## Duplicate-run protection
 
-A lost or failed response never proves that a submitted run was not created. Two
-`adaptorch_run` arguments exist so a caller can recover without paying for the
-work twice. Both are engine arguments; the wrapper only forwards and projects them.
-
-| Argument | Effect |
-| `idempotency_key` | 8–128 chars of `A-Za-z0-9._:-`. Reuse the **same key with an unchanged task** to replay a submission whose response you lost. Changing the task under a reused key is a caller error. Never use an API key or any secret as the key. |
-| `resume_run_id` | Read-only collection of a run you already have an ID for. It never creates a run. Mixing it with any submission option (`prompt`, `payload`, `model`, `idempotency_key`, …) is rejected before the call, and a backend that cannot collect is rejected rather than silently ignoring the argument. |
+A lost or failed response never proves that a submitted run was not created. The
+published `adaptorch_run` has no argument to replay or resume a submission. Look for the
+run with `adaptorch_list_runs` and read it with `adaptorch_get_run` before you submit again.
 
 Run results carry `request_idempotency_key`, `collection_status`
 (`complete`/`pending`/`blocked`), `artifact_status`
@@ -131,8 +120,9 @@ fields still project cleanly.
 
 ## Orchestration cost advisory
 
-Orchestration is not free, and this project ships no evidence that running the same
-task more than once raises accuracy. `adaptorch_route_topology` therefore returns an
+Orchestration is not free. In our own [math runs](benchmarks.md) an ensemble scored higher
+than a single call and used about 2.9 times the tokens. That does not show that it helps on
+your task. `adaptorch_route_topology` therefore returns an
 `orchestration_value` block next to the routing decision, so a caller can price the
 decision **before** a run pays for it.
 
@@ -167,7 +157,7 @@ and fails the doctor closed.
 
 ## BYOK run admission
 
-Provider credentials are process configuration, not part of the public `adaptorch_run` input schema. Set `ADAPTORCH_MCP_PROVIDER` and `ADAPTORCH_MCP_PROVIDER_MODEL` together, plus `ADAPTORCH_MCP_PROVIDER_API_KEY` for credentialed providers. The wrapper forwards them only as `X-Provider`, `X-Provider-Model`, and `X-Provider-Key` headers on `POST /v1/runs`.
+Provider credentials are process configuration, not part of the public `adaptorch_run` input schema. Set `ADAPTORCH_MCP_PROVIDER` and `ADAPTORCH_MCP_PROVIDER_MODEL` together, plus `ADAPTORCH_MCP_PROVIDER_API_KEY` for credentialed providers. The wrapper forwards them only as `X-Provider`, `X-Provider-Model`, and `X-Provider-Key` headers, and only with calls that need a model, such as `adaptorch_run`.
 
 The key is omitted from tool arguments, request bodies, non-run requests, repr output, and errors. A partial configuration fails before the server starts, and an installed engine without provider-credential support fails closed rather than silently sending an unauthenticated run.
 
@@ -179,8 +169,8 @@ must support these fields or configuration fails closed. The server must also
 be updated; older servers may ignore unfamiliar headers.
 
 For expiring tokens, use a trusted client-side
-`ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND` instead of the static key. It runs once
-per logical submission; polling and error redaction do not invoke it. OAuth
+`ADAPTORCH_MCP_PROVIDER_API_KEY_COMMAND` instead of the static key. It runs once,
+when the server starts. Restart the server to pick up a new token. OAuth
 login/refresh, cookies and refresh tokens stay outside the control plane.
 Request-scoped OAuth is still refused on RQ, exactly like request-scoped API keys.
 
@@ -208,7 +198,7 @@ JSON-RPC `-32602`.
 | Field | Meaning |
 | --- | --- |
 | `tenant_id` | Your own tenant, as resolved from the key |
-| `plan_level` | Plan the limit came from (`starter`, `pro`, `team`) |
+| `plan_level` | Plan the limit came from (`free`, `plus`, `pro`, `team`) |
 | `period` | UTC billing period the counter belongs to |
 | `used` / `limit` / `remaining` | Run counter for the period (`limit` may be unlimited) |
 | `usage_percentage` | `used / limit` as a percentage |

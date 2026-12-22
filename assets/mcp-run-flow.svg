@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-labelledby="title desc">
   <title id="title">How AdaptOrch MCP works</title>
-  <desc id="desc">Your coding agent submits a prompt or a set of subtasks. The hosted run plans the order, calls the models you configured and combines the answers. The run record keeps the status, the output and the available artifacts. Your agent reads the record back by run ID. A finished run is not a passed test.</desc>
+  <desc id="desc">Your coding agent submits a prompt or a set of subtasks. The hosted run plans the order, calls the model you configured and combines the answers. The run record keeps the status, the output and the available artifacts. Your agent reads the record back by run ID. A finished run is not a passed test.</desc>
   <rect width="1200" height="430" rx="18" fill="#f2ede1"/>
   <g font-family="Arial, Helvetica, sans-serif" fill="#1d1c18">
     <g transform="translate(46 44)" stroke="#201c19" fill="none">
@@ -18,15 +18,15 @@
       <rect x="844" y="112" width="320" height="196" rx="10"/>
     </g>
     <text x="60" y="148" font-size="22" font-weight="bold">Your coding agent</text>
-    <text x="60" y="184" font-size="18">Claude Code, Cursor, Codex</text>
+    <text x="60" y="184" font-size="18">Claude Code, Codex, Grok Build</text>
     <text x="60" y="212" font-size="18">or another MCP client</text>
     <text x="60" y="268" font-size="17" fill="#645c51">Submits one prompt</text>
     <text x="60" y="292" font-size="17" fill="#645c51">or a set of subtasks</text>
 
     <text x="464" y="148" font-size="22" font-weight="bold">Hosted run</text>
     <text x="464" y="184" font-size="18">1  Plan the order of the steps</text>
-    <text x="464" y="212" font-size="18">2  Call the models you set up</text>
-    <text x="464" y="240" font-size="18">3  Combine their answers</text>
+    <text x="464" y="212" font-size="18">2  Call the model you set up</text>
+    <text x="464" y="240" font-size="18">3  Combine the answers</text>
     <text x="464" y="292" font-size="17" fill="#645c51">Runs on adaptorch.com</text>
 
     <text x="868" y="148" font-size="22" font-weight="bold">Run record</text>
