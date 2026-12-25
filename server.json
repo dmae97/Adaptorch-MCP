@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.dmae97/adaptorch-mcp",
+  "title": "AdaptOrch",
+  "description": "Hosted review records for AI coding agent changes: inputs, outputs, checks, open questions.",
+  "version": "0.6.5",
+  "repository": {
+    "url": "https://github.com/dmae97/Adaptorch-MCP",
+    "source": "github"
+  },
+  "websiteUrl": "https://adaptorch.com/mcp-docs",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://adaptorch.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <AdaptOrch API key>",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
