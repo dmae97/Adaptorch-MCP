@@ -78,6 +78,15 @@ access to stored documents. A link does not establish that an answer is true.
 on your runner. A missing test-file change is a review signal. To see whether
 tests ran, inspect the test job or configure a check command in a trusted workflow.
 
+To see on your own machine whether the tests ran, and whether a change hid,
+skipped or rewrote one, try the
+[test gate](https://github.com/dmae97/adaptorch-skills/blob/main/docs/test-gate.md).
+It needs Git, Python 3.10+ and [uv](https://docs.astral.sh/uv/), and no account or API key:
+
+```sh
+uvx --from git+https://github.com/dmae97/adaptorch-skills@v1.3.0 adaptorch-gate --demo
+```
+
 ### Local execution receipts with the separate `adaptorch audit` command
 
 The examples below require the separate audit executable. The public
@@ -819,7 +828,7 @@ Provider keys are kept in the local MCP process environment, omitted from MCP to
 - **Integration guides**: [Claude Code](https://adaptorch.com/integrations/claude-code/) · [Cursor](https://adaptorch.com/integrations/cursor/) · [Codex](https://adaptorch.com/integrations/codex/) · [MCP setup docs](https://adaptorch.com/mcp-docs)
 - **Verification guides & demo**: [Verify AI-generated code](https://adaptorch.com/verify-ai-generated-code/) · [AI code review before merge](https://adaptorch.com/ai-code-review-before-merge/) · [Agent Run Record](https://adaptorch.com/agent-run-record/) · [Interactive demo](https://adaptorch.com/demo/)
 - **Tool comparisons**: [AI PR review tools hub](https://adaptorch.com/compare/ai-pr-review-tools/) · [AdaptOrch vs Claude Code Review](https://adaptorch.com/compare/adaptorch-vs-claude-code-review/) · [AdaptOrch vs CodeRabbit](https://adaptorch.com/compare/adaptorch-vs-coderabbit/) · [AdaptOrch vs GitHub Copilot code review](https://adaptorch.com/compare/adaptorch-vs-copilot-code-review/)
-- **Companion repos**: [dmae97/adaptorch-action](https://github.com/dmae97/adaptorch-action) (GitHub Action) · [dmae97/adaptorch-claude-plugin](https://github.com/dmae97/adaptorch-claude-plugin) (Claude Code Plugin)
+- **Companion repos**: [dmae97/adaptorch-action](https://github.com/dmae97/adaptorch-action) (GitHub Action) · [dmae97/adaptorch-skills](https://github.com/dmae97/adaptorch-skills) (Agent Skills and test gate) · [dmae97/adaptorch-claude-plugin](https://github.com/dmae97/adaptorch-claude-plugin) (Claude Code Plugin)
 - **Agent-ready Markdown & discovery**: Send `Accept: text/markdown` on any public `adaptorch.com` page, or inspect [llms.txt](https://adaptorch.com/llms.txt), [/.well-known/ai-catalog.json](https://adaptorch.com/.well-known/ai-catalog.json), and [/md/manifest.json](https://adaptorch.com/md/manifest.json).
 
 ## Support and issues
