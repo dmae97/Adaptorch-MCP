@@ -242,4 +242,4 @@ AdaptOrch MCP exposes the hosted cloud plan catalog via:
 - Resource: `adaptorch://plans/cloud`
 - Capability field: `cloud_plan_catalog`
 
-Current catalog: Plus `$29`/mo (150 runs), Pro `$59`/mo (350 runs + PESCO LITE routing advice), Team `$149`/mo (1,000 runs); 3-day free trial on paid plans and annual billing savings. Confirm live values at `https://adaptorch.com/v1/plans` or `https://adaptorch.com/pricing.txt`.
+Current catalog: Plus `$19`/mo (300 runs), Pro `$39`/mo (600 runs + PESCO LITE routing advice), Team `$79`/mo (1,500 runs); 14-day free trial on paid plans and annual billing savings. Confirm live values at `https://adaptorch.com/v1/plans` or `https://adaptorch.com/pricing.txt`.

@@ -131,7 +131,7 @@ Example coarse verdicts (`correctness_claim: false` always):
 }
 ```
 
-> Free covers **30 Zero-Source local receipts/month** (no card). Upgrade to **Plus** (`$29`/mo · 150 runs), **Pro** (`$59`/mo · 350 runs + PESCO LITE routing advice), or **Team** (`$149`/mo · 1,000 runs) for daily CI/Stop-hook volume and hosted audit history (3-day free trial; zero-BYOK host-LLM self-orchestration supported via `adaptorch_host_orchestrate`).
+> Free covers **30 hosted runs/month** (no card). Upgrade to **Plus** (`$19`/mo · 300 runs), **Pro** (`$39`/mo · 600 runs + PESCO LITE routing advice), or **Team** (`$79`/mo · 1,500 runs) for daily CI/Stop-hook volume and hosted audit history (14-day free trial with a card; zero-BYOK host-LLM self-orchestration supported via `adaptorch_host_orchestrate`).
 
 ## Get your API key
 
@@ -501,7 +501,7 @@ The aggregate verdict and predefined family gate **did not pass**. The public
 > third-party benchmark.
 
 Run your own workload through the hosted kernel at
-**[adaptorch.com](https://adaptorch.com)** — **Free** (`$0`, 30 Zero-Source local execution receipts/mo, no credit card), **Plus** (`$29`/mo, 150 runs), **Pro** (`$59`/mo, 350 runs + PESCO LITE routing advice), and **Team** (`$149`/mo, 1,000 runs). All three paid plans include a **3-day free trial** and annual billing savings;
+**[adaptorch.com](https://adaptorch.com)** — **Free** (`$0`, 30 hosted runs/mo, no credit card), **Plus** (`$19`/mo, 300 runs), **Pro** (`$39`/mo, 600 runs + PESCO LITE routing advice), and **Team** (`$79`/mo, 1,500 runs). All three paid plans include a **14-day free trial** (card required) and annual billing savings;
 confirm current limits in the [plan catalog](https://adaptorch.com/v1/plans) or [pricing.txt](https://adaptorch.com/pricing.txt).
 
 ## Scenario benchmark projection
@@ -758,7 +758,7 @@ validating a specific hosted/core release.
 | `adaptorch_server_metrics` | Read redacted MCP server metrics. |
 | `adaptorch_capabilities` | Read synthesis modes, topologies, extractors, verifier/VERA vocabularies, connectors, host-orchestration capabilities, server features, and plan catalog. |
 | `adaptorch_usage` | Read the calling tenant's usage window (plan level, period, used, limit, remaining, percentage, and optional trial counters). |
-| `adaptorch_plan_catalog` | Read hosted plan catalog (Plus `$29` / Pro `$59` / Team `$149`; 3-day free trial, annual billing available). |
+| `adaptorch_plan_catalog` | Read hosted plan catalog (Plus `$19` / Pro `$39` / Team `$79`; 14-day free trial, annual billing available). |
 
 The default `remote` profile exposes the nine tools other than `adaptorch_get_traces` and `adaptorch_route_topology`. The engine's read-only `adaptorch_navigate_evidence` (fixed evidence-pack navigation, `algorithm_version` defaulting to `graph_v5`) is likewise `full`-profile only. `adaptorch_get_run` publishes a closed `outputSchema` and safe `structuredContent`; its optional `correctness_wall` is advisory observability, not a correctness proof, selector decision, or apply authorization.
 
@@ -823,8 +823,8 @@ Provider keys are kept in the local MCP process environment, omitted from MCP to
 
 ## Agent discovery & comparisons
 
-- **Start free (no card)**: 30 Zero-Source local receipts/month via `adaptorch audit` → [adaptorch.com/app/signup](https://adaptorch.com/app/signup)
-- **Plans & 3-day free trial**: [adaptorch.com/app/pricing](https://adaptorch.com/app/pricing) · [pricing.txt](https://adaptorch.com/pricing.txt) · [live plan catalog API](https://adaptorch.com/v1/plans)
+- **Start free (no card)**: 30 hosted runs/month → [adaptorch.com/app/signup](https://adaptorch.com/app/signup)
+- **Plans & 14-day free trial**: [adaptorch.com/app/pricing](https://adaptorch.com/app/pricing) · [pricing.txt](https://adaptorch.com/pricing.txt) · [live plan catalog API](https://adaptorch.com/v1/plans)
 - **Integration guides**: [Claude Code](https://adaptorch.com/integrations/claude-code/) · [Cursor](https://adaptorch.com/integrations/cursor/) · [Codex](https://adaptorch.com/integrations/codex/) · [MCP setup docs](https://adaptorch.com/mcp-docs)
 - **Verification guides & demo**: [Verify AI-generated code](https://adaptorch.com/verify-ai-generated-code/) · [AI code review before merge](https://adaptorch.com/ai-code-review-before-merge/) · [Agent Run Record](https://adaptorch.com/agent-run-record/) · [Interactive demo](https://adaptorch.com/demo/)
 - **Tool comparisons**: [AI PR review tools hub](https://adaptorch.com/compare/ai-pr-review-tools/) · [AdaptOrch vs Claude Code Review](https://adaptorch.com/compare/adaptorch-vs-claude-code-review/) · [AdaptOrch vs CodeRabbit](https://adaptorch.com/compare/adaptorch-vs-coderabbit/) · [AdaptOrch vs GitHub Copilot code review](https://adaptorch.com/compare/adaptorch-vs-copilot-code-review/)

@@ -195,7 +195,7 @@ and MCP `prefer_ensemble_singleton`.
 | `adaptorch_server_metrics` | Read redacted MCP server metrics. |
 | `adaptorch_capabilities` | Read synthesis modes, topologies, extractors, verifier/VERA vocabularies, connectors, server features, and plan catalog. |
 | `adaptorch_usage` | Read the calling tenant's usage window (plan level, period, used, limit, remaining, percentage). |
-| `adaptorch_plan_catalog` | Read hosted plan catalog (Plus `$29`/mo, Pro `$59`/mo, Team `$149`/mo; 3-day free trial, annual discount). |
+| `adaptorch_plan_catalog` | Read hosted plan catalog (Plus `$19`/mo, Pro `$39`/mo, Team `$79`/mo; 14-day free trial, annual discount). |
 
 `adaptorch_get_traces` and `adaptorch_route_topology` are available only when `ADAPTORCH_MCP_EXPOSURE_PROFILE=full`. In the default profile, run diagnostics and telemetry are redacted, run-resource templates are hidden, completions are disabled, and server events are not broadcast to SSE subscribers.
 
