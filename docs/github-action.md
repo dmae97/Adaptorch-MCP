@@ -20,12 +20,12 @@ jobs:
   guard:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - id: guard
-        uses: dmae97/adaptorch-action@877e349bb33ff952f2b407a1bbd4ae086ded8f5c # v1.2.0
+        uses: dmae97/adaptorch-action@458a66377f75aca67db8bee2e42ef4859557e482 # v1.2.1
         with:
           comment-on-pr: 'false'
 ```
@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - id: adaptorch
-        uses: dmae97/adaptorch-action@877e349bb33ff952f2b407a1bbd4ae086ded8f5c # v1.2.0
+        uses: dmae97/adaptorch-action@458a66377f75aca67db8bee2e42ef4859557e482 # v1.2.1
         with:
           api-key: ${{ secrets.ADAPTORCH_API_KEY }}
           prompt: Give a concise checklist for reviewing a Python release.
@@ -78,7 +78,7 @@ For example, after a workflow checks out its own repository and creates a curate
 
 ```yaml
       - id: adaptorch
-        uses: dmae97/adaptorch-action@877e349bb33ff952f2b407a1bbd4ae086ded8f5c # v1.2.0
+        uses: dmae97/adaptorch-action@458a66377f75aca67db8bee2e42ef4859557e482 # v1.2.1
         with:
           api-key: ${{ secrets.ADAPTORCH_API_KEY }}
           prompt: Summarize the supplied validation results and identify unknowns.

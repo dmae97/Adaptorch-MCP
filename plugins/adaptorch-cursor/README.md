@@ -1,9 +1,11 @@
-# AdaptOrch plugin for Cursor
+# AdaptOrch plugin for the Grok Build desktop app (formerly Cursor)
 
-Run multi-step coding tasks on the hosted [AdaptOrch](https://adaptorch.com) service and get run status, artifacts, usage and replayable evidence receipts back in chat.
+For the `grok` command in the terminal, use [the other plugin](../adaptorch-grok/README.md).
+
+Hand multi-step coding tasks to the hosted [AdaptOrch](https://adaptorch.com) service and read each run's status, answer, published files and usage in chat.
 
 ## Components
-- `mcp.json` — `adaptorch` MCP server: `uvx --from adaptorch-mcp==0.6.5 adaptorch-mcp-client --transport stdio` (thin client to the hosted control plane; Python 3.12 via uv).
+- `mcp.json` — `adaptorch` MCP server: `uvx --from adaptorch-mcp==0.6.5 adaptorch-mcp-client --transport stdio --timeout-seconds 130` (thin client to the hosted control plane; Python 3.12 via uv).
 - `skills/adaptorch` — when and how to use the AdaptOrch tools.
 
 ## Requirements

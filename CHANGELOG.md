@@ -6,6 +6,23 @@ accuracy work is surfaced here as activation/configuration, not duplicated logic
 
 ## Unreleased
 
+- Rewrite the README around connecting, the tool list and what a result means.
+  Benchmarks, transports, run controls and development notes moved to `docs/`.
+- Correct the docs against the published 0.6.5 package: the stdio client stops
+  waiting after 10 seconds by default, the key command runs once at start, the
+  HTTP server needs the `http` extra and has fixed limits, and a fallback
+  provider is refused.
+- Pass `--timeout-seconds 130` in every shipped client config, so the client
+  outlasts the 120 seconds that `adaptorch_run` waits by default.
+- Remove the guide that used a Claude subscription token. Use a provider API key.
+- Stop repeating plan prices, run limits and trial days in the docs, plugins and
+  the offline tool catalog. They had drifted from the live plan catalog. The
+  docs now point to `https://adaptorch.com/v1/plans`.
+- Remove README instructions for `adaptorch audit`, which no public package
+  includes.
+
+## [adaptorch-client 0.6.5, adaptorch-cli 0.6.5, adaptorch-mcp 0.6.5] — 2026-12-20
+
 - Build a dashboard-compatible evidence graph with the SDK, CLI or MCP. The
   hosted service receives the approved pack. Results include original sources
   and are checked against the request before being returned or written.

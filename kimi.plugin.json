@@ -23,7 +23,9 @@
         "adaptorch-mcp==0.6.5",
         "adaptorch-mcp-client",
         "--transport",
-        "stdio"
+        "stdio",
+        "--timeout-seconds",
+        "130"
       ],
       "env": {
         "ADAPTORCH_MCP_EXPOSURE_PROFILE": "remote"

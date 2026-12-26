@@ -41,6 +41,8 @@ def test_kimi_grok_and_cursor_reference_the_same_published_remote_client() -> No
             "adaptorch-mcp-client",
             "--transport",
             "stdio",
+            "--timeout-seconds",
+            "130",
         ]
         assert server["env"]["ADAPTORCH_MCP_EXPOSURE_PROFILE"] == "remote"
         assert not any("token" in arg or "key" in arg for arg in server["args"])
@@ -55,6 +57,23 @@ def test_kimi_grok_and_cursor_reference_the_same_published_remote_client() -> No
         "ADAPTORCH_MCP_PROVIDER_API_KEY",
     ):
         assert servers[1]["env"][name] == "${" + name + ":-}"
+
+
+def test_shipped_configs_wait_longer_than_adaptorch_run_does() -> None:
+    # Without the flag the client stops after 10 seconds, so a longer run looks failed.
+    catalog = _json(ROOT / "packages/adaptorch-mcp/src/adaptorch_mcp/remote_tool_catalog.json")
+    [run] = [tool for tool in catalog["tools"] if tool["name"] == "adaptorch_run"]
+    run_wait = run["inputSchema"]["properties"]["timeout_seconds"]["default"]
+    for config in (
+        "kimi.plugin.json",
+        "plugins/adaptorch/.claude-plugin/plugin.json",
+        "plugins/adaptorch-cursor/mcp.json",
+        "plugins/adaptorch-grok/.mcp.json",
+        "examples/claude_desktop_config.json",
+        "examples/omk.mcp.json",
+    ):
+        args = _json(ROOT / config)["mcpServers"]["adaptorch"]["args"]
+        assert float(args[args.index("--timeout-seconds") + 1]) > run_wait, config
 
 
 def test_marketplace_and_kimi_skill_paths_stay_inside_the_package() -> None:
@@ -75,10 +94,13 @@ def test_marketplace_and_kimi_skill_paths_stay_inside_the_package() -> None:
 
 def test_optional_provider_fields_are_empty_for_read_only_calls() -> None:
     assert provider_credential_from_env({}) is None
-    assert provider_credential_from_env(
-        {
-            "ADAPTORCH_MCP_PROVIDER": "",
-            "ADAPTORCH_MCP_PROVIDER_MODEL": "",
-            "ADAPTORCH_MCP_PROVIDER_API_KEY": "",
-        }
-    ) is None
+    assert (
+        provider_credential_from_env(
+            {
+                "ADAPTORCH_MCP_PROVIDER": "",
+                "ADAPTORCH_MCP_PROVIDER_MODEL": "",
+                "ADAPTORCH_MCP_PROVIDER_API_KEY": "",
+            }
+        )
+        is None
+    )

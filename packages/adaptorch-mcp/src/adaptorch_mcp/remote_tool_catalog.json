@@ -1,7 +1,7 @@
 {
   "schema": "adaptorch-mcp.discovery-catalog/v1",
   "source": {
-    "descriptions": "lifecycle tool and argument descriptions synced with adaptorch engine (host-LLM orchestration, bottleneck_coupling, trial usage, Plus $29 / Pro $59 / Team $149 catalog)",
+    "descriptions": "lifecycle tool and argument descriptions synced with adaptorch engine (host-LLM orchestration, bottleneck_coupling, trial usage); the plan catalog description names no prices so that it cannot go stale",
     "engine_revision": "fe286c7e6545a1da5b19f2ecb16d38ea8bbd955b",
     "hosted_profile": "tenant /v1/mcp, evidence basis off, candidate verification off",
     "projection": "adaptorch_mcp.thin_remote tools/list projection",
@@ -926,7 +926,7 @@
         "readOnlyHint": true,
         "title": "Read AdaptOrch cloud plan catalog"
       },
-      "description": "Return the current AdaptOrch hosted cloud plan catalog: Plus $29/mo (150 runs), Pro $59/mo (350 runs), Team $149/mo (1,000 runs), each with a 3-day free trial.",
+      "description": "Return the current AdaptOrch hosted cloud plan catalog: price, monthly run limit, seats and trial days for each plan. Read prices from the result, not from this description.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},

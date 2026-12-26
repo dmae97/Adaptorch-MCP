@@ -9,10 +9,10 @@ an upstream listing or endorsement.
 | --- | --- | --- |
 | Claude Code | `plugins/adaptorch` | AdaptOrch marketplace; separate directory review required |
 | Kimi Code CLI | root `kimi.plugin.json` | Install from this repository; not a Kimi-maintained plugin |
-| Grok Build | `plugins/adaptorch-grok` | AdaptOrch marketplace; separate xAI catalog PR required |
-| Cursor / Grok Bot | `plugins/adaptorch-cursor` | Cursor-format package; Grok Bot listing requires review and in-app testing |
+| Grok Build in the terminal (`grok`) | `plugins/adaptorch-grok` | AdaptOrch marketplace; separate xAI catalog PR required |
+| Grok Build desktop app (formerly Cursor), Grok Bot | `plugins/adaptorch-cursor` | Cursor-format package; Grok Bot listing requires review and in-app testing |
 
-All three stdio integrations need `uvx` on PATH and run the published remote client.
+All four packages need `uvx` on PATH and run the published remote client.
 Its first launch can download Python 3.12 and the package from PyPI. The client sends
 approved tool inputs to AdaptOrch over HTTPS. A requested model run may consume plan
 quota and incur provider charges; account and existing-run queries do not submit a run.
@@ -104,7 +104,7 @@ show the plugin, skill and MCP server. Restart Grok after changing environment v
 The published package is pinned to `adaptorch-mcp==0.6.5`; its `uvx` process is local,
 while task execution is hosted. See [plugin details](../plugins/adaptorch-grok/README.md).
 
-## Grok Bot / Cursor
+## Grok Build desktop app (formerly Cursor) and Grok Bot
 
 The existing [Cursor-format plugin](../plugins/adaptorch-cursor/README.md) contains a
 skill, MCP config and user variables. Grok Bot can also connect custom MCP servers; for
