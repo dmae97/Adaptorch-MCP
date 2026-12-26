@@ -6,6 +6,9 @@ accuracy work is surfaced here as activation/configuration, not duplicated logic
 
 ## Unreleased
 
+- Keep `topology_basis` in run, get, cancel and list results. It says whether a
+  topology ran or was only planned. The wrapper dropped it, so a plan read like a
+  topology that ran.
 - Build a dashboard-compatible evidence graph with the SDK, CLI or MCP. The
   hosted service receives the approved pack. Results include original sources
   and are checked against the request before being returned or written.
