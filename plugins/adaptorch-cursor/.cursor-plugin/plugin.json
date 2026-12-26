@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Run multi-step coding tasks on the hosted AdaptOrch service and get replayable run receipts, artifacts and usage back in the conversation.",
   "author": {
-    "name": "Geunbin Yu",
+    "name": "ClassicMate",
     "email": "classicmate@classicmate.app",
     "url": "https://adaptorch.com"
   },

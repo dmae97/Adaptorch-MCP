@@ -13,3 +13,7 @@ grok plugin install adaptorch --trust
 The service key and model-provider settings are taken from the environment of the Grok
 process. A model run can consume plan quota and separately billed provider tokens. Review
 the plugin before granting trust and do not send secrets in chat or task content.
+
+## License
+
+Proprietary. Copyright (c) 2026 ClassicMate. All rights reserved. See [LICENSE](LICENSE).

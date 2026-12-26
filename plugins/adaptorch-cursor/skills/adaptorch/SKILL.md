@@ -1,6 +1,7 @@
 ---
 name: adaptorch
 description: Use when the user wants to hand a multi-step coding task to AdaptOrch, check or cancel an AdaptOrch run, fetch its artifacts, or see their AdaptOrch plan and usage. The tools come from this plugin's adaptorch MCP server.
+license: Proprietary. Copyright (c) 2026 ClassicMate. See LICENSE in the plugin folder
 ---
 
 # AdaptOrch
