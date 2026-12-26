@@ -1,6 +1,7 @@
 ---
 name: adaptorch
 description: Use when the user explicitly requests an AdaptOrch run, its status, artifacts, cancellation, plan, or usage through the configured AdaptOrch MCP server.
+license: Proprietary. Copyright (c) 2026 ClassicMate. See LICENSE in the plugin folder
 ---
 
 # AdaptOrch

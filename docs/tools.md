@@ -265,6 +265,10 @@ The `used` field is admission/collection metadata, not proof of the final engine
 mode. `status` is liveness; `result_status`, `evaluation_status` and
 `score_validity_status` remain separate. Missing fields stay missing/null.
 
+`topology_basis` says what `topology` stands on: `ran`, or a plan such as `planned`
+and `host_plan` that nobody saw run. For a run without a topology it says why, for
+example `pending` or `never_started`. An older server does not send the field.
+
 `consistency` must be a finite 0–1 number or null; `duration_ms` a nonnegative
 integer or null. Subject-bound readers reject another run's response. Duplicate
 JSON keys, malformed error flags and non-finite JSON fail closed. Error results do

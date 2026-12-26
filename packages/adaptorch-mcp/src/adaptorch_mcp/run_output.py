@@ -15,6 +15,7 @@ _STRING_KEYS: Final = frozenset(
         "evaluation_status",
         "score_validity_status",
         "topology",
+        "topology_basis",
         "error_class",
         "model",
         "model_selection_source",

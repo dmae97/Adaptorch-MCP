@@ -24,4 +24,4 @@ Never paste keys into chat or commit them.
 Docs https://adaptorch.com/mcp-docs · Privacy https://adaptorch.com/privacy · Terms https://adaptorch.com/terms · Source https://github.com/dmae97/Adaptorch-MCP
 
 ## License
-Proprietary — see `LICENSE`.
+Proprietary. Copyright (c) 2026 ClassicMate. All rights reserved. See [LICENSE](LICENSE).

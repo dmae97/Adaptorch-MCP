@@ -44,12 +44,29 @@ def test_admission_modes_survive_every_run_projection(tool: str) -> None:
     assert projected["result_status"] == "DEGRADED" and "diagnostics" not in projected
 
 
+@pytest.mark.parametrize("basis", ["ran", "planned", None])
+@pytest.mark.parametrize(
+    "tool", ["adaptorch_run", "adaptorch_get_run", "adaptorch_cancel_run", "adaptorch_list_runs"]
+)
+def test_a_topology_keeps_what_it_stands_on(tool: str, basis: str | None) -> None:
+    """Without the basis, a topology that was only planned reads like one that ran."""
+    run = {"run_id": "r1", "status": "FAILED", "topology": "hybrid", "topology_basis": basis}
+    listed = tool == "adaptorch_list_runs"
+
+    projected = project_tool_output(tool, {"items": [run]} if listed else run)
+
+    assert projected is not None
+    shown = projected["items"][0] if listed else projected
+    assert (shown["topology"], shown["topology_basis"]) == ("hybrid", basis)
+
+
 @pytest.mark.parametrize(
     "key,value",
     [
         ("synthesis_mode_used", True),
         ("model", 42),
         ("evaluation_status", False),
+        ("topology_basis", 7),
         ("consistency", True),
         ("consistency", float("nan")),
         ("consistency", 2),
