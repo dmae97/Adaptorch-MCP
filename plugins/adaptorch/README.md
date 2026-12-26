@@ -45,3 +45,7 @@ Tools include `adaptorch_run`, `adaptorch_get_run`, `adaptorch_list_runs`,
 Submissions can consume plan quota; model tokens can be billed separately by the provider.
 The current chat model is not automatically available to the hosted service. Plans:
 https://adaptorch.com/#pricing. The plugin sends approved prompts and context to AdaptOrch.
+
+## License
+
+Proprietary. Copyright (c) 2026 ClassicMate. All rights reserved. See [LICENSE](LICENSE).

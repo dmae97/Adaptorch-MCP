@@ -33,4 +33,4 @@ the plugin before granting trust and do not send secrets in chat or task content
 
 ## License
 
-Proprietary, ClassicMate. See [LICENSE](../../LICENSE).
+Proprietary. Copyright (c) 2026 ClassicMate. All rights reserved. See [LICENSE](LICENSE).

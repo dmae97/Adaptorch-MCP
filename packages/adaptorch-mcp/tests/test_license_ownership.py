@@ -1,13 +1,20 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import tomllib
 from pathlib import Path
+
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PUBLIC_REPOSITORY = "https://github.com/dmae97/Adaptorch-MCP"
 PUBLIC_LICENSE = f"{PUBLIC_REPOSITORY}/blob/main/LICENSE"
 CANONICAL_LICENSE_SHA256 = "9d3160a503b42e1e7014f8cbcd322ef869d454014b966748ea62d49178e2be91"
+PLUGIN_SKILL_LICENSE = (
+    "\nlicense: Proprietary. Copyright (c) 2026 ClassicMate. "
+    "See LICENSE in the plugin folder"
+)
 PACKAGE_ROOTS = (
     REPO_ROOT / "packages" / "adaptorch-client",
     REPO_ROOT / "packages" / "adaptorch-cli",
@@ -99,3 +106,24 @@ def test_package_distributions_ship_the_canonical_license() -> None:
 
         # Then
         assert packaged == canonical
+
+
+@pytest.mark.parametrize("name", ["adaptorch", "adaptorch-cursor", "adaptorch-grok"])
+def test_every_plugin_folder_names_classicmate_and_ships_the_license(name: str) -> None:
+    """A host installs one plugin folder, so the notice has to be inside it."""
+    plugin = REPO_ROOT / "plugins" / name
+    [manifest] = plugin.glob(".*-plugin/plugin.json")
+    [skill] = plugin.glob("skills/*/SKILL.md")
+
+    assert (plugin / "LICENSE").read_bytes() == (REPO_ROOT / "LICENSE").read_bytes()
+    assert json.loads(manifest.read_text(encoding="utf-8"))["author"]["name"] == "ClassicMate"
+    assert PLUGIN_SKILL_LICENSE in skill.read_text(encoding="utf-8").split("\n---\n")[0]
+    assert "Copyright (c) 2026 ClassicMate" in (plugin / "README.md").read_text(encoding="utf-8")
+
+
+def test_every_marketplace_names_classicmate_as_owner() -> None:
+    catalogs = sorted(REPO_ROOT.glob(".*-plugin/marketplace.json"))
+
+    assert len(catalogs) == 3
+    for catalog in catalogs:
+        assert json.loads(catalog.read_text(encoding="utf-8"))["owner"]["name"] == "ClassicMate"

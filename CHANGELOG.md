@@ -6,6 +6,11 @@ accuracy work is surfaced here as activation/configuration, not duplicated logic
 
 ## Unreleased
 
+- Keep `topology_basis` in run, get, cancel and list results. It says whether a
+  topology ran or was only planned. The wrapper dropped it, so a plan read like a
+  topology that ran.
+- Ship the LICENSE in every plugin folder and name ClassicMate in each skill,
+  plugin README and Cursor manifest. The terms do not change.
 - Rewrite the README around connecting, the tool list and what a result means.
   Benchmarks, transports, run controls and development notes moved to `docs/`.
 - Correct the docs against the published 0.6.5 package: the stdio client stops
