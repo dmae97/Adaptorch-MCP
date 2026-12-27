@@ -24,7 +24,9 @@
         "adaptorch-mcp>=0.6,<0.7",
         "adaptorch-mcp-client",
         "--transport",
-        "stdio"
+        "stdio",
+        "--timeout-seconds",
+        "130"
       ],
       "env": {
         "ADAPTORCH_CONTROL_PLANE_TOKEN": "${user_config.api_token}",

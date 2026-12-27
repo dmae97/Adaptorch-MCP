@@ -29,7 +29,7 @@ If `gitleaks` is unavailable, run the project-approved equivalent and keep the o
 ## Documentation and Environment Coverage
 
 - [ ] README and package README cover install, stdio, HTTP, doctor, smoke, examples, and the tool surface.
-- [ ] Examples cover public env vars with placeholders: upstream token/base URL, HTTP auth token, allowed origins, max payload, request timeout, SSE subscribers, and engine-delegated optional controls.
+- [ ] Examples cover public env vars with placeholders: upstream token/base URL, HTTP auth token, and provider settings. They leave out variables that the published client ignores.
 - [ ] Algorithm-control docs distinguish benchmark/eval beta flags from general runtime determinism and state that the wrapper delegates to the engine.
 - [ ] Public benchmark or accuracy claims include the required honesty gate evidence.
 - [ ] Auto-approve guidance distinguishes trusted local clients from shared or production clients.
