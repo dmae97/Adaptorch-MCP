@@ -4,6 +4,15 @@ All notable changes to the AdaptOrch MCP wrapper are documented here. The wrappe
 delegates runtime behavior to the canonical `adaptorch` engine, so engine-level
 accuracy work is surfaced here as activation/configuration, not duplicated logic.
 
+## [adaptorch-client 0.6.7, adaptorch-cli 0.6.7, adaptorch-mcp 0.6.7, adaptorch 0.6.7] - 2026-12-27
+
+- Harden MCP stdio/HTTP framing with strict JSON decoding (byte budget, nesting depth <= 64, finite floats, unique keys), clean EOF handling on `content-length` streams, duplicate `Content-Length` rejection, oversized newline draining, and HTTP `400` responses for negative `Content-Length`.
+- Add shared `finite_number()` checks catching `OverflowError` on huge integers and rejecting booleans and non-finite floats across response projection and schema validation; require exact `int` values in `status_counts`.
+- Write CLI configuration atomically with `tempfile.mkstemp`, `0600` permissions, `fsync`, and `os.replace` under a `0700` directory.
+- Guard `keepalive` socket return so closed or unbacked connections are not placed back into the idle pool.
+- Tighten the public wheel and sdist gate against exact `./` stripping, hidden dot-segments inside archive paths, wheel path traversal, and module-level engine imports inside control-flow blocks (skipping `if TYPE_CHECKING:`).
+- Accelerate `adaptorch-client` JSON nesting depth scanning using a 64 KiB streaming byte-contraction pipeline while preserving the exact unclamped signed-depth contract.
+
 ## [adaptorch-client 0.6.6, adaptorch-cli 0.6.6, adaptorch-mcp 0.6.6, adaptorch 0.6.6] — 2026-12-27
 
 - Align `adaptorch-client`, `adaptorch-cli`, `adaptorch-mcp`, and the code-free

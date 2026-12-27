@@ -22,9 +22,9 @@ The rule is mechanical and closed-world:
 Usage::
 
     python scripts/check_public_wheels.py --package adaptorch adaptorch-client adaptorch-cli
-    python scripts/check_public_wheels.py --wheel dist/adaptorch-0.6.6-py3-none-any.whl \
+    python scripts/check_public_wheels.py --wheel dist/adaptorch-0.6.7-py3-none-any.whl \
         --distribution adaptorch
-    python scripts/check_public_wheels.py --sdist dist/adaptorch-0.6.6.tar.gz \
+    python scripts/check_public_wheels.py --sdist dist/adaptorch-0.6.7.tar.gz \
         --distribution adaptorch
 
 Exit ``0`` when every checked artifact passes, ``1`` on any FAIL, ``2`` when a
