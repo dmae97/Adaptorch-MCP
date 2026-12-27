@@ -256,3 +256,17 @@ def test_public_gate_rejects_local_paths_and_private_key_headers(tmp_path: Path)
     assert s_key.returncode == 1, s_key.stdout + s_key.stderr
     assert "private key header leak" in s_key.stdout
 
+
+def test_public_gate_rejects_hidden_dotfiles_in_wheel_and_sdist(tmp_path: Path) -> None:
+    wheel_dir = tmp_path / "wheel"
+    wheel_dir.mkdir()
+    w_dot = _gate(wheel_dir, "adaptorch-mcp", {"adaptorch_mcp/.env.local": "TOKEN=x\n"})
+    assert w_dot.returncode == 1, w_dot.stdout + w_dot.stderr
+    assert "forbidden file" in w_dot.stdout
+
+    sdist_dir = tmp_path / "sdist"
+    sdist_dir.mkdir()
+    s_dot = _sdist_gate(sdist_dir, "adaptorch-mcp", {"src/adaptorch_mcp/.pypirc": b"[pypi]\n"})
+    assert s_dot.returncode == 1, s_dot.stdout + s_dot.stderr
+    assert "forbidden file" in s_dot.stdout
+

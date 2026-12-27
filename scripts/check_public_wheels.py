@@ -73,7 +73,7 @@ FORBIDDEN_SUFFIXES = (
     ".p12",
     ".pfx",
 )
-FORBIDDEN_BASENAMES = frozenset({"auth.json", ".ip_guard_patterns", ".env"})
+FORBIDDEN_BASENAMES = frozenset({"auth.json", ".env"})
 _REQUIREMENT_NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 _LOCAL_PATH_PATTERN = re.compile(
     r"(/home/[A-Za-z0-9_.-]+|/mnt/[A-Za-z]/Users/|C:\\\\?Users\\)"
@@ -134,7 +134,7 @@ def _is_forbidden_file(name: str) -> bool:
     lower = base.lower()
     if lower in FORBIDDEN_BASENAMES:
         return True
-    if lower.startswith(".env.") and lower != ".env.example":
+    if lower.startswith(".") and lower != ".env.example":
         return True
     return lower.endswith(FORBIDDEN_SUFFIXES)
 
