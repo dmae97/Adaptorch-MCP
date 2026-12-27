@@ -48,6 +48,5 @@ They are preserved separately for a distribution decision, rather than weakening
 that proposed policy or silently blocking the current release workflow.
 
 The original dirty checkout is preserved during integration. Reversible local
-backups and full command evidence live under
-`/tmp/adaptorch-commit-20260913-dvmkylvo/`. No tags, PyPI publication or manual
+backups and full command evidence live under a local temporary archive directory. No tags, PyPI publication or manual
 production deployment are part of this source push.

@@ -76,21 +76,6 @@ it does not gain a local routing oracle. The full native profile is unchanged.
 - Without a qualified trusted-local policy, the existing route stays in place and
   `state` is `incumbent_no_policy`. Synthetic tests do not create a production policy.
 
-## Native computational change
-
-PESCO's fixed mixture, alpha schedule, cluster weighting and promotion rules are
-unchanged. Repeated cluster differences reuse each betting factor while preserving
-input order and `math.fsum` multiplicity. High-cardinality samples use the direct
-factor path. Lower-bound inversion validates its sample once instead of on every
-bisection step. These are computational improvements, not evidence of higher answer
-accuracy or a new statistical guarantee.
-
-The underlying boundaries are consistent with confidence-sequence and separate
-calibration work, not a claim that either paper certifies this implementation:
-
-- Howard et al., https://arxiv.org/abs/1810.08240
-- Angelopoulos et al., https://arxiv.org/abs/2110.01052
-
 ## Authentication hardening and remaining limits
 
 The native hosted MCP handler rejects repeated `Authorization` or `X-API-Key`
@@ -100,125 +85,15 @@ validated before tool dispatch, and refusal responses never echo them. This clos
 credential-selection ambiguity; it is not evidence that an unauthenticated caller
 could previously mint a valid key or access another tenant.
 
-Offline tests exercise the actual hosted application, SDK HTTP transport, CLI
-subprocess and thin MCP facade. No production probing, operator secrets, provider
-calls, deployment, task creation or approval-state changes are needed. The installed
-argihdrea read-only service was unhealthy during inspection; an argihdrea scan was
-not run or represented as completed. Full penetration testing and deployed ingress
-behavior remain unverified.
+Offline tests exercise the hosted application boundary, SDK HTTP transport, CLI
+subprocess and thin MCP facade using loopback HTTP fixtures. No production probing,
+operator secrets, provider calls, deployment or task creation are required. Full
+penetration testing and deployed ingress behavior remain unverified.
 
-## Local verification, 2026-11-14
+## Verification boundary
 
-Base HEADs were public `6b7575e` and native `6ca3e11b0`, with pre-existing dirty work
-in both trees. These results describe the uncommitted working trees, not those
-commits alone. No commit, push or release was performed.
-
-| Check | Observed result |
-| --- | --- |
-| Public packages suite | 1,186 passed, 4 skipped, exit 0 |
-| Native PESCO/router/auth/security regression scope | 792 passed, exit 0 |
-| Public mypy | 45 source files, exit 0 |
-| Native mypy on five touched source files | exit 0 |
-| Targeted Ruff, lock consistency, diff whitespace | exit 0 |
-| Public wheel private-engine leakage gate | all four distributions passed, exit 0 |
-| Native sdist/wheel | built, exit 0 |
-| Public wheels under `python3 -I -S` | imported without private engine; route discovery present; unauthenticated route refused, exit 0 |
-| Primary LSP | incomplete/inconclusive; not counted as clean |
-| argihdrea scan | not run: configured service unhealthy |
-| Production deployment/accuracy evaluation | not run |
-
-Exact regression commands, from their respective checkout roots:
-
-```sh
-# Adaptorch-MCP
-.venv/bin/python -m pytest packages --override-ini='addopts=' -q --tb=short
-.venv/bin/mypy
-uv lock --check --offline
-.venv/bin/python scripts/check_public_wheels.py --package adaptorch adaptorch-client adaptorch-cli adaptorch-mcp
-
-# adaptorch
-.venv/bin/python -m pytest tests/test_pesco*.py tests/test_router.py tests/test_online_router.py tests/test_cascade_router.py tests/test_mcp_server.py tests/test_mcp_tenant_endpoint.py tests/test_mcp_routing_security.py tests/test_mcp_oauth.py tests/test_mcp_tenant_read_wiring.py tests/test_control_plane_authz.py tests/test_cloud_auth.py tests/test_security.py --override-ini='addopts=' -q --tb=short
-.venv/bin/mypy src/adaptorch/pesco_statistics.py src/adaptorch/pesco_routing.py src/adaptorch/router.py src/adaptorch/mcp_server.py src/adaptorch/control_plane/__init__.py
-uv build --no-build-isolation --out-dir /tmp/adaptorch-pesco-routing-20261114-dist
-```
-
-Public wheels for the isolated-import check are in
-`/tmp/adaptorch-routing-wheels.Nc7t6s`. The first `--no-isolation` build attempt
-failed because the root virtualenv has no `setuptools.build_meta`; the normal
-isolated build then succeeded without installing build tools into the root or
-system environment. A system `python3 -I -S` process loaded only the three wheel
-paths plus the standard library, imported SDK/CLI/MCP, confirmed no `adaptorch`
-engine was importable and verified the no-token route refusal. These temporary
-artifacts are not a published release.
-
-The native suite is a selected regression scope, not the entire engine repository.
-The public suite reported a Starlette/httpx deprecation warning. No protection,
-verifier, test exclusion or authentication fallback was weakened to obtain a pass.
-Legacy tests explicitly requiring credential precedence now require rejection.
-The initial expanded suites failed (2 public, 7 native); version expectations and
-an omitted test-fixture argument were also corrected before the successful reruns.
-
-A local microbenchmark compared the pre-change scalar formula with the new code,
-using 25 alternating old/new timing trials and median wall time. Float results
-were identical for these inputs:
-
-| Input | Scalar reference | New | Reference/new |
-| --- | --- | --- | --- |
-| 1,000 repeated differences `(-1, 0, .25, 1) * 250` | 2.218 ms | 0.380 ms | 5.84x |
-| 1,000 unique differences `i/500`, `i=-500..499` | 2.448 ms | 2.542 ms | 0.96x |
-| Lower-bound inversion, 800 differences of `.1`, alpha `.05` | 128.563 ms | 11.552 ms | 11.13x |
-
-These are local computational timings, not model reasoning speed or answer-quality
-gains. Unique inputs were about 4% slower in this measurement. Reference-product,
-null-expectation, endpoint/subnormal and independent R-oracle regressions remain
-in the tested PESCO scope.
-
-Proposed commit message, not executed:
-`feat(routing): expose authenticated PESCO advice and reject ambiguous MCP credentials`
-
-## Isolated release candidate
-
-The release worktrees start from native `ce23502a68c16a2911a60cceff503229421dffa3`
-and public `c897d625f1afb91ed948200baa85553b4326f841`, not the older dirty bases.
-Unrelated audit/reveal/engine work is excluded. The already integrated smoke/BYOK
-fixes and discovery descriptions remain intact. CLI and MCP advance to 0.1.7 and
-0.6.2 so previously used versions are not overwritten; the client is 0.1.7.
-
-Observed checks on the isolated sources, all exit 0:
-
-- Public Ruff, strict mypy (44 source files), offline lock consistency and diff checks.
-- Public tests: 1,197 passed, 4 skipped.
-- All four public wheel leakage checks passed.
-- Installed-wheel tests with `PYTHONPATH` unset: client 392 passed/2 skipped,
-  CLI 143 passed, MCP 230 passed/6 skipped. Each wrapper resolved client 0.1.7.
-- Native focused Ruff, strict mypy (10 source files), 561 selected regressions
-  and sdist/wheel build passed. This excludes unrelated dirty-tree PESCO integrations.
-
-The fresh public LSP probe confirmed three changed modules clean; the remaining
-finding was a pre-Python-3.7 compatibility rule on `importlib.resources` in a package
-requiring Python 3.11+, marked as a false positive without a source suppression.
-The original dirty-checkout primary-LSP coverage remains unconfirmed.
-
-The initial official dry run against old checkout SHA `6ca3e11b0` stopped because
-that exact SHA had no successful CI. It sent no deployment. Production still needs
-a separately verified integrated main SHA and the official release workflow;
-local test/build results do not authorize bypassing that gate.
-
-The unpublished workspace's maintainer engine pin and `uv.lock` now resolve to
-`a8e07074a0e70ae6478b07eb90f90c1c94785814` (native PR #241). A fresh
-`uv sync --all-packages --extra dev --group engine --locked` installed that Git
-revision into the isolated virtualenv, not the editable sibling. Its PEP 610
-`direct_url.json` commit ID was verified, followed by successful
-`uv run --frozen make check` and offline lock verification. Credential-free real
-stdio initialization/listing passed with exactly ten pinned core/route tools.
-
-Retained public sdist/wheel artifacts: `/tmp/adaptorch-isolated-public.Z9iEj9`.
-All four wheel gates and a `python3 -I -S` smoke passed: source bytes match the
-candidate, SDK/CLI/MCP import without the private engine, routing discovery exists
-and no-token routing is refused. Native local artifacts are in
-`/tmp/adaptorch-isolated-native.lvel5z` and are never public PyPI artifacts.
-
-Native PR CI did not start jobs: runs `43630721804` and `43630775198` were blocked
-by GitHub's account-payment/spending-limit annotation. This is not a code-test
-failure or a remote pass. No billing change, protection bypass, publication or
-production deployment was performed.
+Public packages (`adaptorch-client`, `adaptorch-cli`, `adaptorch-mcp`, and the
+code-free `adaptorch` meta-package) are verified with offline unit tests, the
+public wheel and sdist gate (`scripts/check_public_wheels.py`), and installed-wheel
+tests without bundling private engine code or test suites. Local validation does
+not authorize bypassing release approvals or production deployment gates.

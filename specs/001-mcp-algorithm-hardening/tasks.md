@@ -5,7 +5,7 @@
 - [x] T001 Inspect parent algorithm/MCP and current wrapper contracts
   > role: explorer
   > deps: none
-  > files: [`../src/adaptorch/router.py`, `../src/adaptorch/mcp_server.py`, `packages/adaptorch-mcp/src/adaptorch_mcp/`]
+  > files: [`packages/adaptorch-mcp/src/adaptorch_mcp/`]
   > verify: full file reads and source references recorded in `plan.md`
   > gate: summary-present
   > risk: low
@@ -65,7 +65,7 @@
 - [x] T008 Perform independent security and compatibility review
   > role: reviewer
   > deps: T007
-  > files: [`.omk/evidence/review-security.md`, `.omk/evidence/review-work-final.md`]
+  > files: [`packages/adaptorch-mcp/tests/`]
   > verify: final reports contain no unresolved high-severity finding
   > gate: file-exists
   > risk: high

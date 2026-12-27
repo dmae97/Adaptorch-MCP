@@ -2,7 +2,7 @@
   "schema": "adaptorch-mcp.discovery-catalog/v1",
   "source": {
     "descriptions": "lifecycle tool and argument descriptions synced with adaptorch engine (host-LLM orchestration, bottleneck_coupling, trial usage); the plan catalog description names no prices so that it cannot go stale",
-    "engine_revision": "fe286c7e6545a1da5b19f2ecb16d38ea8bbd955b",
+    "engine_revision": "89383fb29c51614f5f615c39113b52804d4e76f2",
     "hosted_profile": "tenant /v1/mcp, evidence basis off, candidate verification off",
     "projection": "adaptorch_mcp.thin_remote tools/list projection",
     "use": "unauthenticated stdio introspection only; configured clients list tools live"
@@ -21,6 +21,24 @@
         "additionalProperties": false,
         "properties": {
           "budget_policy": {
+            "type": "object",
+            "description": "Optional limits for this run. An unknown key is refused. Omit to use the plan defaults.",
+            "properties": {
+              "max_cost_usd": {
+                "type": "number",
+                "description": "Refuse the run when its estimated price is higher, and repeat it only while this pays for it. A model without a known price is not limited; diagnostics.cost_cap of the run says so.",
+                "minimum": 0
+              },
+              "global_timeout_budget_seconds": {
+                "type": "number",
+                "description": "Stop the run after this many seconds."
+              },
+              "max_workers": {
+                "type": "integer",
+                "description": "Run at most this many steps at once.",
+                "minimum": 1
+              }
+            },
             "additionalProperties": {
               "type": [
                 "integer",
@@ -28,9 +46,7 @@
                 "string",
                 "boolean"
               ]
-            },
-            "description": "Optional flat key/value limits forwarded to the control plane with the run. Values must be numbers, strings or booleans; omit to use the plan defaults.",
-            "type": "object"
+            }
           },
           "connector_name": {
             "default": "mcp",
@@ -127,7 +143,7 @@
         "readOnlyHint": true,
         "title": "Get AdaptOrch run summary"
       },
-      "description": "Read the current summary of one existing run by run_id: status, timestamps, topology, synthesis mode used, artifact references and, when available, an advisory correctness_wall view. Read-only; safe to poll while a run is in progress or after adaptorch_run returned collection_status 'pending'. Set include_output to also return the answer, per-subtask outputs, bounded generation observations (run-generation.v1), and, on paid plans, the primary model's reported reasoning (run-output.v1). correctness_wall is observability, not a correctness proof. Use adaptorch_list_runs to find run IDs and adaptorch_get_artifacts for the files.",
+      "description": "Read the current summary of one existing run by run_id: status, timestamps, topology and whether it ran or was only planned (topology_basis), synthesis mode used, artifact references and, when available, an advisory correctness_wall view. Read-only; safe to poll while a run is in progress or after adaptorch_run returned collection_status 'pending'. Set include_output to also return the answer, per-subtask outputs, bounded generation observations (run-generation.v1), and, on paid plans, the primary model's reported reasoning (run-output.v1). correctness_wall is observability, not a correctness proof. Use adaptorch_list_runs to find run IDs and adaptorch_get_artifacts for the files.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -788,6 +804,12 @@
           "verification_diagnostics_schema_version": {
             "const": "verification.diagnostics/v1",
             "type": "string"
+          },
+          "topology_basis": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -829,7 +851,7 @@
         "readOnlyHint": true,
         "title": "List AdaptOrch runs"
       },
-      "description": "List recent AdaptOrch control-plane runs, newest first.",
+      "description": "List recent AdaptOrch control-plane runs, newest first. topology_basis says whether a run's topology ran or was only planned.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -947,21 +969,61 @@
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["question", "tenant_id", "workspace_id", "evidence_pack"],
+        "required": [
+          "question",
+          "tenant_id",
+          "workspace_id",
+          "evidence_pack"
+        ],
         "properties": {
-          "question": {"type": "string", "minLength": 1, "maxLength": 8000},
-          "tenant_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$"},
-          "workspace_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$"},
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000
+          },
+          "tenant_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "workspace_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
           "evidence_pack": {
-            "type": "array", "minItems": 1, "maxItems": 64,
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
             "items": {
-              "type": "object", "additionalProperties": false,
-              "required": ["source_id", "chunk", "evidence_text"],
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_id",
+                "chunk",
+                "evidence_text"
+              ],
               "properties": {
-                "source_id": {"type": "string", "minLength": 1, "maxLength": 256},
-                "chunk": {"type": "string", "minLength": 1, "maxLength": 256},
-                "page": {"type": ["integer", "null"], "minimum": 1},
-                "evidence_text": {"type": "string", "minLength": 1, "maxLength": 16000}
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "chunk": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "page": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "evidence_text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16000
+                }
               }
             }
           }

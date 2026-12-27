@@ -27,7 +27,7 @@ from adaptorch_client.responses import (
 from adaptorch_client.routing import TopologyAdvice
 from adaptorch_client.workspace import WorkspaceGraph
 
-__version__ = "0.6.5"
+__version__ = "0.6.6"
 
 __all__ = [
     "__version__",

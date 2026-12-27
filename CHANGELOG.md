@@ -6,6 +6,9 @@ accuracy work is surfaced here as activation/configuration, not duplicated logic
 
 ## Unreleased
 
+- Align `adaptorch-client`, `adaptorch-cli`, `adaptorch-mcp`, and the code-free
+  `adaptorch` meta-package on 0.6.6, refresh `remote_tool_catalog.json`, and
+  advance the maintainer engine pin to `89383fb29`.
 - Keep `topology_basis` in run, get, cancel and list results. It says whether a
   topology ran or was only planned. The wrapper dropped it, so a plan read like a
   topology that ran.
