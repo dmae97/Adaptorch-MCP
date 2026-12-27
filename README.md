@@ -71,7 +71,7 @@ This needs [`uv`](https://docs.astral.sh/uv/). The local client reads the same s
 
 ```bash
 export ADAPTORCH_CONTROL_PLANE_TOKEN="ado_..."
-uvx --python 3.12 --from "adaptorch-mcp>=0.6.5,<0.7" adaptorch-mcp \
+uvx --python 3.12 --from "adaptorch-mcp>=0.6.6,<0.7" adaptorch-mcp \
   --transport stdio --base-url https://adaptorch.com --timeout-seconds 130
 ```
 
@@ -82,7 +82,7 @@ Desktop clients usually want the same command as JSON:
   "mcpServers": {
     "adaptorch": {
       "command": "uvx",
-      "args": ["--python", "3.12", "--from", "adaptorch-mcp>=0.6.5,<0.7", "adaptorch-mcp", "--transport", "stdio", "--base-url", "https://adaptorch.com", "--timeout-seconds", "130"],
+      "args": ["--python", "3.12", "--from", "adaptorch-mcp>=0.6.6,<0.7", "adaptorch-mcp", "--transport", "stdio", "--base-url", "https://adaptorch.com", "--timeout-seconds", "130"],
       "env": { "ADAPTORCH_CONTROL_PLANE_TOKEN": "ado_..." }
     }
   }
@@ -116,7 +116,7 @@ Use the Claude Code plugin instead of `claude mcp add`, not on top of it. It nee
 | `adaptorch_navigate_evidence` | Turn source texts you send into a graph file for the AdaptOrch dashboard. |
 | `adaptorch_server_metrics` | Show call counts and latency on the hosted server. |
 
-Version 0.6.5 lists these eleven tools when no key is set. With a key the list comes from the service and can be longer. It can include `adaptorch_host_orchestrate`, where your own agent's model does the work and no provider key is needed. The list in your client is the authoritative one.
+Version 0.6.6 lists these eleven tools when no key is set. With a key the list comes from the service and can be longer. It can include `adaptorch_host_orchestrate`, where your own agent's model does the work and no provider key is needed. The list in your client is the authoritative one.
 
 Keep `adaptorch_run` and `adaptorch_cancel_run` on manual approval.
 
@@ -211,7 +211,7 @@ The engine's own benchmark and operator controls are in [run controls](docs/run-
 <details>
 <summary><strong>GraphRAG dashboard graph</strong></summary>
 
-The 0.6.5 clients share one hosted tool. Get the tenant and workspace from the [GraphRAG dashboard](https://adaptorch.com/app/graphrag-poc). Send only approved, de-identified text. The result includes all submitted source text.
+The 0.6.6 clients share one hosted tool. Get the tenant and workspace from the [GraphRAG dashboard](https://adaptorch.com/app/graphrag-poc). Send only approved, de-identified text. The result includes all submitted source text.
 
 - [CLI](packages/adaptorch-cli/README.md): `adaptorchctl navigate` with `--tenant-id`, `--workspace-id` and `--output graph.json`.
 - [Python SDK](packages/adaptorch-client/README.md): `client.build_workspace_graph(...)`.
@@ -243,7 +243,7 @@ Open the JSON file in the matching dashboard. A workspace label grants no access
 
 ## Help
 
-Run `uvx --python 3.12 --from "adaptorch-mcp>=0.6.5,<0.7" adaptorch-mcp-doctor --json`, check that the output shows no secrets or private paths, and [open an issue](https://github.com/dmae97/Adaptorch-MCP/issues) with it. Report security problems as described in [SECURITY.md](SECURITY.md).
+Run `uvx --python 3.12 --from "adaptorch-mcp>=0.6.6,<0.7" adaptorch-mcp-doctor --json`, check that the output shows no secrets or private paths, and [open an issue](https://github.com/dmae97/Adaptorch-MCP/issues) with it. Report security problems as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

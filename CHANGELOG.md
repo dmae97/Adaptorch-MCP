@@ -4,7 +4,7 @@ All notable changes to the AdaptOrch MCP wrapper are documented here. The wrappe
 delegates runtime behavior to the canonical `adaptorch` engine, so engine-level
 accuracy work is surfaced here as activation/configuration, not duplicated logic.
 
-## Unreleased
+## [adaptorch-client 0.6.6, adaptorch-cli 0.6.6, adaptorch-mcp 0.6.6, adaptorch 0.6.6] — 2026-12-27
 
 - Align `adaptorch-client`, `adaptorch-cli`, `adaptorch-mcp`, and the code-free
   `adaptorch` meta-package on 0.6.6, refresh `remote_tool_catalog.json`, and

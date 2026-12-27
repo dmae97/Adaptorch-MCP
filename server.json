@@ -3,7 +3,7 @@
   "name": "io.github.dmae97/adaptorch-mcp",
   "title": "AdaptOrch",
   "description": "Hosted review records for AI coding agent changes: inputs, outputs, checks, open questions.",
-  "version": "0.6.5",
+  "version": "0.6.6",
   "repository": {
     "url": "https://github.com/dmae97/Adaptorch-MCP",
     "source": "github"

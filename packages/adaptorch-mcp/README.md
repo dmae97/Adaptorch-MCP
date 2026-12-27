@@ -51,7 +51,7 @@ OFF failed on `threejs-voxel-world` (GLSL reserved word `patch` shader crash) an
 You need Python 3.11 or 3.12. On a newer Python, `pip` reports `No matching distribution found`. Use the `uvx` command below there.
 
 ```bash
-pip install --upgrade "adaptorch-mcp>=0.6.5,<0.7"
+pip install --upgrade "adaptorch-mcp>=0.6.6,<0.7"
 adaptorch-mcp-client --help
 ```
 
@@ -61,7 +61,7 @@ Use `adaptorch-mcp-client` to select this remote client explicitly. The
 One-shot with `uvx`, without an engine checkout:
 
 ```bash
-uvx --from "adaptorch-mcp>=0.6.5,<0.7" adaptorch-mcp-client --help
+uvx --from "adaptorch-mcp>=0.6.6,<0.7" adaptorch-mcp-client --help
 ```
 
 For contributors inside this monorepo:
@@ -96,7 +96,7 @@ Runs submitted through this wrapper are stamped `metadata.connector_source="mcp"
 
 ## Run HTTP MCP
 
-Use HTTP for local gateways, reverse proxies, or remote MCP clients. It needs an extra: `pip install "adaptorch-mcp[http]>=0.6.5,<0.7"`. Keep the client-facing MCP token separate from the upstream AdaptOrch token.
+Use HTTP for local gateways, reverse proxies, or remote MCP clients. It needs an extra: `pip install "adaptorch-mcp[http]>=0.6.6,<0.7"`. Keep the client-facing MCP token separate from the upstream AdaptOrch token.
 
 ```bash
 export ADAPTORCH_CONTROL_PLANE_TOKEN="<upstream-adaptorch-token>"
@@ -132,7 +132,7 @@ The listener accepts request bodies up to 1 MiB, answers 503 once 128 connection
 
 ## Connections to the control plane
 
-In 0.6.5 every tool call is one `POST` to the service on a fresh connection and is sent once. Timeouts are never re-sent. Redirects and ambient proxies remain disabled, and TLS requires certificate verification and TLS 1.2 or newer.
+In 0.6.6 every tool call is one `POST` to the service on a fresh connection and is sent once. Timeouts are never re-sent. Redirects and ambient proxies remain disabled, and TLS requires certificate verification and TLS 1.2 or newer.
 
 ## stdio over SSH
 
@@ -237,7 +237,7 @@ Checked-in examples use placeholders or environment interpolation. Fill real URL
 
 ## HTTP app factory
 
-`create_default_mcp_http_app()` returns the local HTTP server as an ASGI app. It needs the `http` extra: `pip install "adaptorch-mcp[http]>=0.6.5,<0.7"`. Set both tokens in the environment.
+`create_default_mcp_http_app()` returns the local HTTP server as an ASGI app. It needs the `http` extra: `pip install "adaptorch-mcp[http]>=0.6.6,<0.7"`. Set both tokens in the environment.
 
 ```bash
 export ADAPTORCH_CONTROL_PLANE_TOKEN="<upstream-adaptorch-token>"
