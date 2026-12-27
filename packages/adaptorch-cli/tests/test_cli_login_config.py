@@ -299,3 +299,24 @@ def test_login_key_never_leaks_to_stdout_or_stderr(
     assert secret not in status.stdout
     view = run_cli(["--output", "json", "config", "get"])
     assert secret not in view.stdout
+
+
+def test_save_config_does_not_follow_symlink_temp_path(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from adaptorch_cli import config_store
+
+    victim = tmp_path / "victim.txt"
+    victim.write_text("original", encoding="utf-8")
+    cfg_dir = tmp_path / "cfg"
+    cfg_dir.mkdir()
+    (cfg_dir / "config.tmp").symlink_to(victim)
+    monkeypatch.setenv("ADAPTORCH_CONFIG_DIR", str(cfg_dir))
+
+    config_store.save_config({"api_key": "secret-123"})
+
+    assert victim.read_text(encoding="utf-8") == "original"
+    saved = cfg_dir / "config.json"
+    assert json.loads(saved.read_text(encoding="utf-8")) == {"api_key": "secret-123"}
+    assert stat.S_IMODE(saved.stat().st_mode) == 0o600

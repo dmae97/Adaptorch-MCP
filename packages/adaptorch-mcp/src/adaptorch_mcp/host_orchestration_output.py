@@ -6,7 +6,7 @@ import math
 from collections.abc import Mapping
 from typing import Any, Final
 
-from adaptorch_mcp.projection_values import project_scalars, project_string_list
+from adaptorch_mcp.projection_values import finite_number, project_scalars, project_string_list
 
 HOST_ORCHESTRATE_TOOL: Final = "adaptorch_host_orchestrate"
 HOST_PROTOCOL_URI: Final = "adaptorch://host-protocol"
@@ -370,16 +370,14 @@ def project_host_orchestrate(value: Mapping[str, Any]) -> dict[str, Any] | None:
         directive = None if raw_directive is None else _project_reroute_directive(raw_directive)
         if raw_directive is not None and directive is None:
             return None
+        consistency_num = finite_number(consistency)
+        eff_n_num = finite_number(eff_n)
         if (
             selected_id is None
-            or isinstance(consistency, bool)
-            or not isinstance(consistency, int | float)
-            or not math.isfinite(float(consistency))
-            or not 0.0 <= float(consistency) <= 1.0
-            or isinstance(eff_n, bool)
-            or not isinstance(eff_n, int | float)
-            or not math.isfinite(float(eff_n))
-            or float(eff_n) < 0.0
+            or consistency_num is None
+            or not 0.0 <= consistency_num <= 1.0
+            or eff_n_num is None
+            or eff_n_num < 0.0
             or not isinstance(reroute, bool)
             or next_action not in _HOST_NEXT_ACTIONS
             or focus_hint is None
@@ -393,8 +391,8 @@ def project_host_orchestrate(value: Mapping[str, Any]) -> dict[str, Any] | None:
             "plan_digest": plan_digest,
             "selected_output": selected_output,
             "selected_candidate_id": selected_id,
-            "consistency": float(consistency),
-            "effective_independent_candidates": float(eff_n),
+            "consistency": consistency_num,
+            "effective_independent_candidates": eff_n_num,
             "reroute_recommended": reroute,
             "reroute_directive": directive,
             "joint_gate": joint_gate,

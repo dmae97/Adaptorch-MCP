@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import hmac
-import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING, Any
@@ -20,6 +19,7 @@ else:
         Request = object
 
 from adaptorch_mcp import __version__
+from adaptorch_mcp.response_json import decode_strict_json
 from adaptorch_mcp.thin_remote import RemoteMCPServer
 
 _MAX_PAYLOAD = 1024 * 1024
@@ -64,6 +64,8 @@ def create_remote_http_app(*, server: RemoteMCPServer, auth_token: str) -> Any:
                 declared_length = int(content_length)
             except ValueError:
                 return JSONResponse({"error": "invalid_content_length"}, status_code=400)
+            if declared_length < 0:
+                return JSONResponse({"error": "invalid_content_length"}, status_code=400)
             if declared_length > _MAX_PAYLOAD:
                 return JSONResponse({"error": "payload_too_large"}, status_code=413)
         body = bytearray()
@@ -72,8 +74,8 @@ def create_remote_http_app(*, server: RemoteMCPServer, auth_token: str) -> Any:
                 return JSONResponse({"error": "payload_too_large"}, status_code=413)
             body.extend(chunk)
         try:
-            payload = json.loads(body)
-        except (ValueError, UnicodeDecodeError):
+            payload = decode_strict_json(body.decode("utf-8"), max_bytes=_MAX_PAYLOAD)
+        except (ValueError, UnicodeDecodeError, RecursionError):
             return JSONResponse(
                 {
                     "jsonrpc": "2.0",

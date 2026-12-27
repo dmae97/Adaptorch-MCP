@@ -345,3 +345,21 @@ def test_https_reuses_one_tls_session(tmp_path: Path) -> None:
         origin.close()
 
     assert [exchange.connection for exchange in origin.exchanges] == [1, 1, 1]
+
+
+def test_checkin_after_close_does_not_leak_idle_host_key() -> None:
+    http_handler, _ = keepalive.keepalive_handlers()
+    http_handler.close()
+
+    class _DummyConn:
+        sock = object()
+        closed = False
+
+        def close(self) -> None:
+            self.closed = True
+
+    conn = _DummyConn()
+    http_handler._pool.checkin("http", "example.com", conn)  # type: ignore[arg-type]
+
+    assert conn.closed is True
+    assert http_handler._pool._idle == {}

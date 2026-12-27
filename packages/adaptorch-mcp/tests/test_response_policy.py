@@ -512,3 +512,103 @@ class TestStabilityRecoveryFields:
         assert body["error"] == "CONTROL_PLANE_UNAVAILABLE"
         assert body["status_code"] is None
         assert body["reason"] == "dns"
+
+
+def test_huge_int_overflow_and_bool_metric_counts_fail_closed() -> None:
+    from adaptorch_mcp.host_orchestration_output import project_host_orchestrate
+    from adaptorch_mcp.output_schema import project_tool_output
+
+    huge = 10**400
+    response = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+            "isError": True,
+            "content": [
+                {
+                    "type": "text",
+                    "text": json.dumps(
+                        {
+                            "error": "CONTROL_PLANE_UNAVAILABLE",
+                            "status_code": 503,
+                            "retryable": True,
+                            "message": "down",
+                            "retry_after_seconds": huge,
+                        }
+                    ),
+                }
+            ],
+        },
+    }
+    body = json.loads(_sanitize(response, "adaptorch_run")["result"]["content"][0]["text"])
+    assert body == {"error": "unsupported tool response format"}
+
+    rec_run = project_tool_output(
+        "adaptorch_run",
+        {
+            "run_id": "r1",
+            "status": "FAILED",
+            "recovery": {"schema_version": 1, "retry_after_seconds": huge},
+        },
+    )
+    assert rec_run is not None and rec_run["recovery"] is None
+
+    ev_run = project_tool_output(
+        "adaptorch_run",
+        {
+            "run_id": "r1",
+            "status": "FAILED",
+            "recovery": {
+                "schema_version": 1,
+                "events": [{"attempt": 1, "kind": "retry", "delay_seconds": huge}],
+            },
+        },
+    )
+    assert ev_run is not None and ev_run["recovery"] is None
+
+    metrics = project_tool_output(
+        "adaptorch_server_metrics",
+        {
+            "tool_calls": 1,
+            "tool_errors": 0,
+            "p50_latency_ms": 1,
+            "p95_latency_ms": 2,
+            "notification_failures": 0,
+            "status_counts": {"ok": True},
+        },
+    )
+    assert metrics is None
+
+    synth_base = {
+        "schema_version": "adaptorch.host_synthesis.v1",
+        "plan_digest": "sha256:abc",
+        "selected_output": "42",
+        "selected_candidate_id": "c1",
+        "consistency": 0.5,
+        "effective_independent_candidates": 2.0,
+        "reroute_recommended": False,
+        "reroute_directive": None,
+        "joint_gate": {
+            "admitted": True,
+            "blocking_reasons": [],
+            "claim_boundary": {
+                "zero_byok": True,
+                "is_correctness_proof": False,
+                "generator": "host_llm",
+                "network_calls": 0,
+            },
+        },
+        "next_action": "accept",
+        "focus_hint": "Proceed.",
+        "receipt_digest": "sha256:def",
+        "claim_boundary": {
+            "zero_byok": True,
+            "is_correctness_proof": False,
+            "generator": "host_llm",
+            "network_calls": 0,
+        },
+    }
+    assert project_host_orchestrate({**synth_base, "consistency": huge}) is None
+    assert (
+        project_host_orchestrate({**synth_base, "effective_independent_candidates": huge}) is None
+    )
