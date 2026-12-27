@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import tomllib
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
@@ -61,8 +62,8 @@ def test_kimi_grok_and_cursor_reference_the_same_published_remote_client() -> No
 
 def test_shipped_configs_wait_longer_than_adaptorch_run_does() -> None:
     # Without the flag the client stops after 10 seconds, so a longer run looks failed.
-    catalog = _json(ROOT / "packages/adaptorch-mcp/src/adaptorch_mcp/remote_tool_catalog.json")
-    [run] = [tool for tool in catalog["tools"] if tool["name"] == "adaptorch_run"]
+    text = files("adaptorch_mcp").joinpath("remote_tool_catalog.json").read_text("utf-8")
+    [run] = [tool for tool in json.loads(text)["tools"] if tool["name"] == "adaptorch_run"]
     run_wait = run["inputSchema"]["properties"]["timeout_seconds"]["default"]
     for config in (
         "kimi.plugin.json",
