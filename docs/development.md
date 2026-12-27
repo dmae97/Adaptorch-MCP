@@ -3,7 +3,7 @@
 ## Versions in this checkout
 
 The SDK (`adaptorch-client`), terminal client (`adaptorch-cli`) and MCP adapter
-(`adaptorch-mcp`) share version **0.6.6 in this checkout**. Each adapter pins
+(`adaptorch-mcp`) share version **0.6.7 in this checkout**. Each adapter pins
 the matching SDK. Install all three together from this checkout with Python
 3.11 or 3.12 to check the versions locally, without API credentials.
 
