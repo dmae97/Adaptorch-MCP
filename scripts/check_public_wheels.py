@@ -115,26 +115,66 @@ class SdistFacts:
     secret_leaks: tuple[str, ...]
 
 
-def module_level_engine_import(source: bytes) -> bool:
-    """Return whether a module imports the private engine at module level."""
-    for node in ast.parse(source).body:
+def _is_type_checking_guard(test: ast.expr) -> bool:
+    return (isinstance(test, ast.Name) and test.id == "TYPE_CHECKING") or (
+        isinstance(test, ast.Attribute) and test.attr == "TYPE_CHECKING"
+    )
+
+
+def _has_module_level_engine_import(stmts: list[ast.stmt]) -> bool:
+    for node in stmts:
         if isinstance(node, ast.Import):
             roots = {alias.name.split(".")[0] for alias in node.names}
+            if roots & CORE_IMPORT_ROOTS:
+                return True
         elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-            roots = {node.module.split(".")[0]}
-        else:
-            continue
-        if roots & CORE_IMPORT_ROOTS:
-            return True
+            if node.module.split(".")[0] in CORE_IMPORT_ROOTS:
+                return True
+        elif isinstance(node, ast.If):
+            if _is_type_checking_guard(node.test):
+                if _has_module_level_engine_import(node.orelse):
+                    return True
+            elif _has_module_level_engine_import(node.body) or _has_module_level_engine_import(
+                node.orelse
+            ):
+                return True
+        elif isinstance(node, (ast.Try, ast.TryStar)):
+            branches = [*node.body, *node.orelse, *node.finalbody]
+            for handler in node.handlers:
+                branches.extend(handler.body)
+            if _has_module_level_engine_import(branches):
+                return True
+        elif isinstance(node, (ast.With, ast.AsyncWith)):
+            if _has_module_level_engine_import(node.body):
+                return True
+        elif isinstance(node, (ast.For, ast.AsyncFor, ast.While)):
+            if _has_module_level_engine_import(node.body) or _has_module_level_engine_import(
+                node.orelse
+            ):
+                return True
+        elif isinstance(node, ast.Match):
+            if any(_has_module_level_engine_import(case.body) for case in node.cases):
+                return True
     return False
 
 
+def module_level_engine_import(source: bytes) -> bool:
+    """Return whether a module imports the private engine at module level."""
+    return _has_module_level_engine_import(ast.parse(source).body)
+
+
 def _is_forbidden_file(name: str) -> bool:
-    base = PurePosixPath(name).name
-    lower = base.lower()
+    parts = PurePosixPath(name).parts
+    if not parts:
+        return False
+    for index, part in enumerate(parts):
+        lower_part = part.lower()
+        if lower_part.startswith(".") and not (
+            index == len(parts) - 1 and lower_part == ".env.example"
+        ):
+            return True
+    lower = parts[-1].lower()
     if lower in FORBIDDEN_BASENAMES:
-        return True
-    if lower.startswith(".") and lower != ".env.example":
         return True
     return lower.endswith(FORBIDDEN_SUFFIXES)
 
@@ -237,7 +277,12 @@ def inspect_wheel(path: Path) -> WheelFacts:
             )
         )
         symlink_set = set(symlinks)
-        forbidden_files = tuple(sorted(n for n in names if _is_forbidden_file(n)))
+        forbidden_files_list = [n for n in names if _is_forbidden_file(n)]
+        for name in names:
+            pure = PurePosixPath(name)
+            if pure.is_absolute() or ".." in pure.parts:
+                forbidden_files_list.append(name)
+        forbidden_files = tuple(sorted(set(forbidden_files_list)))
         engine_importers_list: list[str] = []
         path_leaks: list[str] = []
         secret_leaks: list[str] = []
@@ -288,7 +333,9 @@ def inspect_sdist(path: Path, distribution: str) -> SdistFacts:
 
     with archive:
         for member in archive.getmembers():
-            raw_name = member.name.lstrip("./") if member.name.startswith("./") else member.name
+            raw_name = member.name
+            while raw_name.startswith("./"):
+                raw_name = raw_name[2:]
             if not raw_name:
                 continue
             pure = PurePosixPath(raw_name)

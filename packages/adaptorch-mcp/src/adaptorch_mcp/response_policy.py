@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import math
 from collections.abc import Mapping
 from typing import Any, Final
 
@@ -9,6 +8,7 @@ from adaptorch_mcp.audit_output import AUDIT_TOOL_NAMES
 from adaptorch_mcp.discovery_output import project_catalog, project_server_info
 from adaptorch_mcp.host_orchestration_output import HOST_PROTOCOL_URI, project_host_protocol
 from adaptorch_mcp.output_schema import project_tool_output
+from adaptorch_mcp.projection_values import finite_number
 from adaptorch_mcp.response_json import decode_response_text
 
 _UNSUPPORTED_RESPONSE_TEXT: Final = json.dumps(
@@ -126,12 +126,8 @@ def _project_recovery_fields(
         projected["attempts"] = attempts
     retry_after = decoded.get("retry_after_seconds")
     if retry_after is not None:
-        if (
-            isinstance(retry_after, bool)
-            or not isinstance(retry_after, int | float)
-            or not math.isfinite(retry_after)
-            or retry_after < 0
-        ):
+        retry_after_num = finite_number(retry_after)
+        if retry_after_num is None or retry_after_num < 0:
             return None
         projected["retry_after_seconds"] = retry_after
     return projected

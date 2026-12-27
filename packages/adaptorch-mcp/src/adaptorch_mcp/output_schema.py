@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 import re
 from collections.abc import Callable, Mapping
 from typing import Any, Final
@@ -20,6 +19,7 @@ from adaptorch_mcp.host_orchestration_output import (
     project_host_orchestrate,
 )
 from adaptorch_mcp.orchestration_value_output import project_orchestration_value
+from adaptorch_mcp.projection_values import finite_number
 from adaptorch_mcp.projection_values import project_scalars as _project_scalars
 from adaptorch_mcp.run_output import project_run_output, project_run_scalars
 from adaptorch_mcp.verification_diagnostic_output import (
@@ -122,15 +122,14 @@ def _project_attempt_events(value: Any) -> list[dict[str, Any]] | None:
         attempt = item.get("attempt")
         kind = _bounded_str(item.get("kind"), 64)
         delay = item.get("delay_seconds")
+        delay_num = finite_number(delay)
         if (
             isinstance(attempt, bool)
             or not isinstance(attempt, int)
             or not 0 <= attempt <= 64
             or kind is None
-            or isinstance(delay, bool)
-            or not isinstance(delay, int | float)
-            or not math.isfinite(delay)
-            or delay < 0
+            or delay_num is None
+            or delay_num < 0
         ):
             return None
         # A wait/cancel event legitimately carries no HTTP status, so null is
@@ -200,12 +199,8 @@ def _project_recovery(value: Any) -> dict[str, Any] | None:
         projected["status_code"] = status_code
     retry_after = value.get("retry_after_seconds")
     if retry_after is not None:
-        if (
-            isinstance(retry_after, bool)
-            or not isinstance(retry_after, int | float)
-            or not math.isfinite(retry_after)
-            or retry_after < 0
-        ):
+        retry_after_num = finite_number(retry_after)
+        if retry_after_num is None or retry_after_num < 0:
             return None
         projected["retry_after_seconds"] = retry_after
     for key in ("run_id", "idempotency_key", "next_action"):
@@ -420,7 +415,7 @@ def _project_metrics(value: Mapping[str, Any]) -> dict[str, Any] | None:
         projected is None
         or not isinstance(status_counts, Mapping)
         or not all(
-            isinstance(key, str) and isinstance(item, int) for key, item in status_counts.items()
+            isinstance(key, str) and type(item) is int for key, item in status_counts.items()
         )
     ):
         return None

@@ -6,10 +6,26 @@ import json
 from collections.abc import Mapping
 from typing import Any, BinaryIO, Literal
 
+from adaptorch_mcp.response_json import decode_strict_json
 from adaptorch_mcp.thin_remote import RemoteMCPServer
 
 Framing = Literal["newline", "content-length"]
 _MAX_PAYLOAD = 1024 * 1024
+_MAX_DRAIN_BYTES = 64 * 1024 * 1024
+_DRAIN_CHUNK = 65_536
+
+
+def _drain_line(stream: BinaryIO) -> bool:
+    """Consume bytes up to and including the next newline; return False on EOF."""
+    drained = 0
+    while drained < _MAX_DRAIN_BYTES:
+        chunk = stream.readline(_DRAIN_CHUNK)
+        if not chunk:
+            return False
+        if chunk.endswith(b"\n"):
+            return True
+        drained += len(chunk)
+    return False
 
 
 def read_message(stream: BinaryIO, *, framing: Framing = "newline") -> dict[str, Any] | None:
@@ -18,32 +34,41 @@ def read_message(stream: BinaryIO, *, framing: Framing = "newline") -> dict[str,
         if not line:
             return None
         if len(line) > _MAX_PAYLOAD + 1 or not line.endswith(b"\n"):
+            if not line.endswith(b"\n") and not _drain_line(stream):
+                raise EOFError("truncated oversized MCP payload")
             raise ValueError("MCP payload exceeds the local limit")
         payload = line.strip()
     else:
         headers: dict[str, str] = {}
         for _ in range(64):
             line = stream.readline(4097)
-            if len(line) > 4096:
-                raise ValueError("MCP header is too large")
+            if not line:
+                if not headers:
+                    return None
+                raise EOFError("truncated MCP header")
+            if len(line) > 4096 or not line.endswith(b"\n"):
+                raise EOFError("invalid MCP header")
             if line in {b"\r\n", b"\n"}:
                 break
             name, separator, value = line.decode("ascii").partition(":")
             if not separator:
                 raise ValueError("invalid MCP header")
-            headers[name.strip().lower()] = value.strip()
+            key = name.strip().lower()
+            if key == "content-length" and key in headers:
+                raise ValueError("duplicate MCP Content-Length")
+            headers[key] = value.strip()
         else:
             raise ValueError("too many MCP headers")
         length = headers.get("content-length", "")
-        if not length.isdigit() or int(length) > _MAX_PAYLOAD:
+        if not length.isascii() or not length.isdigit() or int(length) > _MAX_PAYLOAD:
             raise ValueError("invalid MCP Content-Length")
         payload = stream.read(int(length))
         if len(payload) != int(length):
-            raise ValueError("incomplete MCP payload")
-    value = json.loads(payload)
-    if not isinstance(value, dict):
+            raise EOFError("incomplete MCP payload")
+    decoded = decode_strict_json(payload.decode("utf-8"), max_bytes=_MAX_PAYLOAD)
+    if not isinstance(decoded, dict):
         raise ValueError("MCP message must be an object")
-    return value
+    return decoded
 
 
 def write_message(
@@ -76,7 +101,18 @@ def serve_stdio(
         while True:
             try:
                 message = read_message(source, framing=framing)
-            except (ValueError, UnicodeError, json.JSONDecodeError):
+            except EOFError:
+                write_message(
+                    destination,
+                    {
+                        "jsonrpc": "2.0",
+                        "id": None,
+                        "error": {"code": -32700, "message": "Invalid MCP message"},
+                    },
+                    framing=framing,
+                )
+                return 0
+            except (ValueError, UnicodeError, RecursionError):
                 write_message(
                     destination,
                     {

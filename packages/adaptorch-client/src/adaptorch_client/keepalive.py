@@ -172,10 +172,11 @@ class _ConnectionPool:
     def checkin(self, scheme: str, host: str, connection: http.client.HTTPConnection) -> None:
         key = f"{scheme}://{host}"
         with self._lock:
-            stack = self._idle.setdefault(key, [])
-            if not self._closed and connection.sock is not None and len(stack) < MAX_IDLE_PER_HOST:
-                stack.append((connection, time.monotonic()))
-                return
+            if not self._closed and connection.sock is not None:
+                stack = self._idle.setdefault(key, [])
+                if len(stack) < MAX_IDLE_PER_HOST:
+                    stack.append((connection, time.monotonic()))
+                    return
         connection.close()
 
     def close(self) -> None:

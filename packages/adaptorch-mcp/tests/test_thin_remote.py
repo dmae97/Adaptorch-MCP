@@ -565,3 +565,103 @@ def test_host_orchestrate_protocol_instructions_and_client_headers() -> None:
     usage_body = json.loads(usage["result"]["content"][0]["text"])
     assert usage_body["trial_remaining"] == 4
     assert usage_body["trial_model"] == "gpt-4.1-mini"
+
+
+def test_stdio_content_length_eof_truncation_and_duplicate_header() -> None:
+    assert read_message(io.BytesIO(b""), framing="content-length") is None
+
+    out = io.BytesIO()
+    truncated = io.BytesIO(b"Content-Length: 10\r\n")
+    assert (
+        serve_stdio(
+            RemoteMCPServer.discovery_only(),
+            framing="content-length",
+            input_stream=truncated,
+            output_stream=out,
+        )
+        == 0
+    )
+    err_lines = [json.loads(line) for line in out.getvalue().split(b"\r\n\r\n")[1:]]
+    assert len(err_lines) == 1
+    assert err_lines[0]["error"]["code"] == -32700
+
+    out_body = io.BytesIO()
+    incomplete = io.BytesIO(b"Content-Length: 10\r\n\r\n{}")
+    assert (
+        serve_stdio(
+            RemoteMCPServer.discovery_only(),
+            framing="content-length",
+            input_stream=incomplete,
+            output_stream=out_body,
+        )
+        == 0
+    )
+    assert out_body.getvalue().count(b"-32700") == 1
+
+    try:
+        read_message(
+            io.BytesIO(b"Content-Length: 999\r\nContent-Length: 2\r\n\r\n{}"),
+            framing="content-length",
+        )
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("duplicate Content-Length must fail closed")
+
+
+def test_stdio_drains_oversized_newline_frame_and_rejects_strict_json() -> None:
+    smuggled = b"A" * (1024 * 1024 + 2) + b'{"jsonrpc":"2.0","id":77,"method":"ping"}\n'
+    second = b'{"jsonrpc":"2.0","id":88,"method":"ping"}\n'
+    out = io.BytesIO()
+    assert (
+        serve_stdio(
+            RemoteMCPServer.discovery_only(),
+            framing="newline",
+            input_stream=io.BytesIO(smuggled + second),
+            output_stream=out,
+        )
+        == 0
+    )
+    responses = [json.loads(line) for line in out.getvalue().splitlines() if line.strip()]
+    assert [r.get("id") for r in responses] == [None, 88]
+    assert responses[0]["error"]["code"] == -32700
+    assert responses[1]["result"] == {}
+
+    deep_obj = ('{"a":' * 70 + "1" + "}" * 70).encode() + b"\n"
+    for bad in (
+        deep_obj,
+        b'{"jsonrpc":"2.0","id":1,"method":"ping","params":{"x":NaN}}\n',
+        b'{"jsonrpc":"2.0","id":1,"id":2,"method":"ping"}\n',
+    ):
+        try:
+            read_message(io.BytesIO(bad), framing="newline")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"strict JSON check did not reject {bad[:60]!r}")
+
+
+def test_http_rejects_negative_content_length_and_non_strict_json() -> None:
+    app = create_remote_http_app(server=RemoteMCPServer.discovery_only(), auth_token="tok")
+    with TestClient(app, raise_server_exceptions=False) as client:
+        neg = client.post(
+            "/mcp",
+            headers={"Authorization": "Bearer tok", "Content-Length": "-5"},
+            content=b"{}",
+        )
+        assert neg.status_code == 400
+        assert neg.json() == {"error": "invalid_content_length"}
+
+        deep_obj = ('{"a":' * 70 + "1" + "}" * 70).encode()
+        for bad in (
+            deep_obj,
+            b'{"jsonrpc":"2.0","id":1,"method":"ping","params":{"x":NaN}}',
+            b'{"jsonrpc":"2.0","id":1,"id":2,"method":"ping"}',
+        ):
+            res = client.post("/mcp", headers={"Authorization": "Bearer tok"}, content=bad)
+            assert res.status_code == 400
+            assert res.json()["error"]["code"] == -32700
+
+        arr = client.post("/mcp", headers={"Authorization": "Bearer tok"}, content=b"[1,2]")
+        assert arr.status_code == 400
+        assert arr.json()["error"]["code"] == -32600

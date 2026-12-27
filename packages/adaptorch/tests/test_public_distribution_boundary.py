@@ -270,3 +270,60 @@ def test_public_gate_rejects_hidden_dotfiles_in_wheel_and_sdist(tmp_path: Path) 
     assert s_dot.returncode == 1, s_dot.stdout + s_dot.stderr
     assert "forbidden file" in s_dot.stdout
 
+
+def test_public_gate_rejects_nested_hidden_dirs_and_try_imports_and_dot_slash_traversal(
+    tmp_path: Path,
+) -> None:
+    wheel_dir = tmp_path / "wheel"
+    wheel_dir.mkdir()
+    w_res = _gate(
+        wheel_dir,
+        "adaptorch-mcp",
+        {
+            "adaptorch_mcp/.git/config": "[core]\n",
+            "adaptorch_mcp/mod.py": "try:\n    import adaptorch\nexcept ImportError:\n    pass\n",
+        },
+    )
+    assert w_res.returncode == 1, w_res.stdout + w_res.stderr
+    assert "forbidden file" in w_res.stdout
+    assert "imports the private engine at module level" in w_res.stdout
+
+    ok_dir = tmp_path / "ok"
+    ok_dir.mkdir()
+    ok_res = _gate(
+        ok_dir,
+        "adaptorch-mcp",
+        {
+            "adaptorch_mcp/types.py": (
+                "from typing import TYPE_CHECKING\n"
+                "if TYPE_CHECKING:\n"
+                "    import adaptorch\n"
+            ),
+        },
+    )
+    assert ok_res.returncode == 0, ok_res.stdout + ok_res.stderr
+
+    sdist = tmp_path / "traversal.tar.gz"
+    with tarfile.open(sdist, "w:gz") as archive:
+        for name, data in (
+            (
+                "adaptorch_mcp-9.9.9/PKG-INFO",
+                b"Metadata-Version: 2.4\nName: adaptorch-mcp\nVersion: 9.9.9\n",
+            ),
+            ("adaptorch_mcp-9.9.9/LICENSE", b"Proprietary\n"),
+            ("./../adaptorch_mcp-9.9.9/pyproject.toml", b"[project]\n"),
+            ("adaptorch_mcp-9.9.9/src/adaptorch_mcp/.git/config", b"[core]\n"),
+        ):
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            archive.addfile(info, io.BytesIO(data))
+    s_res = subprocess.run(
+        [sys.executable, str(GATE), "--sdist", str(sdist), "--distribution", "adaptorch-mcp"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert s_res.returncode == 1, s_res.stdout + s_res.stderr
+    assert "disallowed sdist path" in s_res.stdout
+    assert "forbidden file" in s_res.stdout
+

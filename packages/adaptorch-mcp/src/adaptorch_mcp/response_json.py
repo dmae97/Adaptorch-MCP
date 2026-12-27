@@ -41,18 +41,26 @@ def _unique_object(pairs: list[tuple[str, JSONValue]]) -> dict[str, JSONValue]:
     return result
 
 
+def decode_strict_json(
+    text: str, *, max_bytes: int = MAX_RESPONSE_BYTES
+) -> JSONValue:
+    """Decode JSON with byte, nesting, finiteness, and unique-key bounds."""
+    if len(text) > max_bytes or not within_json_depth(text):
+        raise ValueError("JSON exceeds size or nesting limit")
+    if len(text.encode("utf-8")) > max_bytes:
+        raise ValueError("JSON exceeds byte limit")
+    decoded: JSONValue = json.loads(
+        text,
+        parse_constant=_reject_constant,
+        parse_float=_finite_float,
+        object_pairs_hook=_unique_object,
+    )
+    return decoded
+
+
 def decode_response_text(text: str) -> dict[str, JSONValue] | None:
-    if len(text) > MAX_RESPONSE_BYTES or not within_json_depth(text):
-        return None
     try:
-        if len(text.encode("utf-8")) > MAX_RESPONSE_BYTES:
-            return None
-        value: JSONValue = json.loads(
-            text,
-            parse_constant=_reject_constant,
-            parse_float=_finite_float,
-            object_pairs_hook=_unique_object,
-        )
+        value = decode_strict_json(text, max_bytes=MAX_RESPONSE_BYTES)
     except (ValueError, UnicodeError, RecursionError):
         return None
     return value if isinstance(value, dict) else None
