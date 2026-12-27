@@ -906,11 +906,13 @@ def _navigate(server: Any, **extra: Any) -> dict[str, Any]:
     return response
 
 
-def test_remote_profile_withholds_evidence_navigation() -> None:
-    """A new read-only engine tool must not widen the remote exposure surface."""
+def test_remote_profile_exposes_read_only_evidence_navigation() -> None:
+    """The remote allow-list carries evidence navigation, and it answers there."""
     server = _remote_server()
-    assert _navigation_tool(server) is None
-    assert _navigate(server)["error"]["code"] == -32601
+    tool = _navigation_tool(server)
+    assert tool is not None
+    assert tool["annotations"]["readOnlyHint"] is True
+    assert "error" not in _navigate(server)
 
 
 @pytest.mark.skipif(
@@ -1024,6 +1026,6 @@ def test_host_orchestrate_and_protocol_survive_wrapper_projection() -> None:
     caps_payload = _decoded_tool_text(caps_resp)
     projected_caps = project_tool_output("adaptorch_capabilities", caps_payload)
     assert projected_caps is not None
-    assert projected_caps["byok_supported"] is False
+    assert projected_caps["host_llm_kernel"]["byok_supported"] is False
     assert projected_caps["host_llm_kernel"]["schema_version"] == "adaptorch.host_protocol.v1"
     assert projected_caps["server_capabilities"]["host_orchestration_enabled"] is True

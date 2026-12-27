@@ -27,7 +27,7 @@ members = [
 ]
 
 [tool.uv.sources]
-adaptorch = { git = "https://github.com/dmae97/adaptorch.git", rev = "547beb035c8730125fc90fa1a5d585c928b2ea31" }
+adaptorch = { git = "https://github.com/dmae97/adaptorch.git", rev = "89383fb29c51614f5f615c39113b52804d4e76f2" }
 adaptorch-client = { workspace = true }
 
 [tool.ruff]
