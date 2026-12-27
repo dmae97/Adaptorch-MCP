@@ -24,7 +24,7 @@ Routing, synthesis, and control-plane execution remain implemented only by the p
 
 ## Out of Scope
 
-OAuth, Streamable HTTP rewrite, hosted API decoupling, idempotency, control-plane state, billing, runner, CEK, dependencies, and lockfiles.
+OAuth, Streamable HTTP rewrite, hosted API decoupling, idempotency, control-plane state, billing, runner, internal verifier components, dependencies, and lockfiles.
 
 ## Acceptance
 

@@ -125,7 +125,7 @@ BYOK 헤더를 최초 설계의 `X-Provider-Name`에서 실제 엔진 계약인 
 | 독립 QA | `20e4e3d0…` 최신 변경 6개 파일 확인 후 MCP admission/refusal 7 + SDK response safety 4 + backend 162 = 173개 직접 통과 |
 | 문서 | `83f48bb2…`가 기존 6개 항목 모두 PASS. 주장 범위·인증 변수·public wheel 차단·resource 권한·UUID/BYOK/auto 전제를 정정 |
 
-실행 로그·초기 스냅샷·새 wheel은 `/tmp/adaptorch-mcp-sdk-upgrade-o07gws6f/`에 남긴다. 최종 전체 결과는 `verified-checks.json`과 `verified-py311.log`/`verified-py312.log`, 빌드는 `verified-builds.json`, wheel은 `verified-wheels/`다. 이전 실패·중간 통과를 최종 코드 결과로 대체하지 않는다.
+실행 로그·초기 스냅샷·새 wheel은 로컬 검증 임시 디렉터리에 남긴다. 최종 전체 결과는 `verified-checks.json`과 `verified-py311.log`/`verified-py312.log`, 빌드는 `verified-builds.json`, wheel은 `verified-wheels/`다. 이전 실패·중간 통과를 최종 코드 결과로 대체하지 않는다.
 
 테스트는 로컬 HTTP 서버·고정 wire fake·실제 설치 엔진의 순수 payload helper를 사용한다. 실제 모델 실행·유료 호출·실서비스 진단은 하지 않았다. core 알고리즘은 변경하지 않았고, 커밋·푸시·배포·패키지 게시는 이번 범위가 아니다.
 

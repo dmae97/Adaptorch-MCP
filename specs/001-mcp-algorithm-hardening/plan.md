@@ -22,7 +22,7 @@ Select candidate 2. The wrapper remains an adapter over the parent MCP implement
 - Write scope: this repository's spec-kit plus `packages/adaptorch-mcp` source/tests/docs.
 - New dependencies: none.
 - Lockfile changes: none.
-- Media assets: none; `omk-design-media` has no applicable artifact in this backend-only change.
+- Media assets: none.
 
 ## Security Model
 
