@@ -1,5 +1,7 @@
 # AdaptOrch MCP
 
+[![HOL Guard](https://hol.org/api/registry/badges/plugin?slug=dmae97%2Fadaptorch&metric=release&format=svg)](https://hol.org/registry/plugins/dmae97%2Fadaptorch?utm_source=hol_marketplace&utm_medium=plugins_badge&utm_campaign=plugins&utm_content=dmae97%2Fadaptorch)
+
 **Give your coding agent a hosted place to run multi-part tasks, and a record of each run that any later session can read.**
 
 [Connect](#connect) · [Tools](#tools) · [What a result means](#what-a-result-means) · [Your data](#where-your-data-goes) · [Benchmarks](docs/benchmarks.md) · [Configuration](docs/configuration.md) · [한국어 CLI 가이드](docs/adaptorchctl-usage.ko.md)
